@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03C75A">
+<title>식비게이션</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>
+/* 네이버 지도 인증 실패 시 호출되는 함수 (Web 서비스 URL 불일치 등) */
+window.navermap_authFailure = function () {
+  window.__mapAuthFail = true;
+  var e = document.getElementById('mapErr');
+  if (e) e.hidden = false;
+};
+</script>
+<!-- 네이버 클라우드 Maps: ncpKeyId 에 Client ID 를 넣습니다 (Client Secret 은 절대 넣지 않음) -->
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=5zwd7qdxyd&submodules=geocoder"></script>
+<style>
+/* VOICE everyday app, shown to a professor and test users as a working concept
+   IDEA a real map app's grocery tab: search an ingredient, see 1-person lowest prices and complement pairs, swipe to the food budget account
+   PICTURE the phone itself, full-size, with the drawn map, live price pins and sheets
+   COLOUR white app on a warm map ground, Naver-like green #03C75A leading, navy #2E3854 support, red #E5484D for waste warnings
+   TYPE Pretendard (CDN) for everything
+   LAYOUT laptop: phone frame centred with one caption line; phone: the app fills the screen */
+:root{color-scheme:light dark;--page:light-dark(#E4E7EA,#0E1210);--pageink:light-dark(#4A5058,#9AA39D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{height:100%}
+[hidden]{display:none !important}
+body{margin:0;background:var(--page);overflow:hidden;font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#frame{position:relative;width:calc(var(--w,390)*1px);height:calc(var(--h,844)*1px);border-radius:46px;overflow:hidden;box-shadow:0 0 0 10px #15191D,0 24px 60px rgba(0,0,0,.28);flex:none}
+.cap{font-size:13px;color:var(--pageink);text-align:center;padding:0 16px;margin:0}
+body.phone #frame{border-radius:0;box-shadow:none}
+body.phone .cap{display:none}
+body.phone #stage{justify-content:flex-start}
+
+#app{--accent:#03C75A;--accent-d:#029E48;--accent-soft:#E8F9EF;--ink:#1D2228;--sub:#6B717A;--mute:#A3A8AF;--line:#ECEDEF;--navy:#2E3854;--good:#10A866;--good-soft:#E7F7EF;--warn:#E5484D;--warn-soft:#FDEEEE;--blue:#2F7BEA;--bg:#F6F7F9;
+position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;color:var(--ink);color-scheme:light;overflow:hidden;letter-spacing:-0.2px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:where(#app *){box-sizing:border-box;margin:0;padding:0}
+:where(#app) input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+:where(#app button){font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;letter-spacing:inherit}
+:where(#app button):focus-visible{outline:3px solid rgba(3,199,90,.5);outline-offset:2px}
+.num{font-feature-settings:"tnum"}
+
+.status{position:absolute;top:0;left:0;right:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 36px;font-weight:700;font-size:16px;z-index:80;pointer-events:none}
+.status .r{display:flex;gap:6px;align-items:center}
+body.phone .status>*{visibility:hidden}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#1D2228;z-index:90;pointer-events:none}
+body.phone .home-ind{display:none}
+
+.pager{position:absolute;inset:0}
+.pager::-webkit-scrollbar{display:none}
+.pane{position:absolute;inset:0;overflow:hidden}
+#mapPane{background:#F3F2EE}
+
+#nmap{position:absolute;inset:0;background:#F3F2EE}
+.maperr{position:absolute;left:16px;right:16px;top:180px;z-index:25;background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.14);padding:16px 18px;font-size:13.5px;line-height:1.55;color:var(--sub)}
+.maperr b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.demo{position:absolute;left:14px;top:162px;z-index:12;font-size:11.5px;font-weight:700;color:var(--sub);background:rgba(255,255,255,.92);border-radius:10px;padding:3px 9px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+#app.up .demo{display:none}
+.me{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 12px rgba(47,123,234,.16),0 1px 4px rgba(0,0,0,.25);transform:translate(-50%,-50%);z-index:4}
+
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;z-index:5;animation:pop .35s ease both}
+.pin .b{display:flex;align-items:center;gap:5px;background:#fff;border-radius:16px;padding:4px 10px 4px 4px;box-shadow:0 2px 7px rgba(0,0,0,.18);white-space:nowrap;transition:transform .2s}
+.pin .ic{width:22px;height:22px;border-radius:50%;background:#F1F2F4;display:grid;place-items:center}
+.pin .p{font-size:14px;font-weight:800;letter-spacing:-0.3px}
+.pin .p.nm{font-size:12.5px;font-weight:700}
+.pin .n{font-size:10.5px;color:var(--sub);font-weight:500;margin-top:3px;background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px;white-space:nowrap}
+.pin .t{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #fff;margin-top:-1px}
+.pin .tag{font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:2px;background:var(--warn-soft);color:var(--warn)}
+.pin.best .b{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(3,199,90,.4)}
+.pin.best .ic{background:rgba(255,255,255,.25)}
+.pin.best .t{border-top-color:var(--accent)}
+.pin.best .tag{background:#fff;color:var(--accent-d)}
+.pin.sel .b{transform:scale(1.12);outline:3px solid rgba(3,199,90,.3)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-80%)}to{opacity:1;transform:translate(-50%,-100%)}}
+
+.search{position:absolute;top:54px;left:14px;right:76px;height:50px;background:#fff;border-radius:25px;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:20}
+.search .q{font-size:16.5px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search .q small{font-size:13px;color:var(--sub);font-weight:500;margin-left:4px}
+.search .q.ph{color:#9AA0A6;font-weight:500;font-size:16px}
+.xbtn{width:28px;height:28px;display:grid;place-items:center;flex:none}
+.xbtn i{width:20px;height:20px;border-radius:50%;background:#C7CBD1;display:grid;place-items:center}
+.route{position:absolute;top:53px;right:14px;width:52px;height:52px;border-radius:50%;background:#2F6BF0;box-shadow:0 2px 10px rgba(47,107,240,.35);display:grid;place-items:center;z-index:20}
+.chips{position:absolute;top:114px;left:0;right:0;display:flex;gap:7px;padding:2px 14px 6px;z-index:20;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:36px;border-radius:18px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px;padding:0 13px;font-size:14px;font-weight:500;flex:none;white-space:nowrap}
+.chip.brand{border:1.5px solid var(--accent);color:var(--accent-d);font-weight:700;padding-left:8px}
+.chip.on{background:var(--ink);color:#fff;font-weight:700}
+.chip .pc{color:var(--warn);font-weight:800}
+.chip.on .pc{color:#7FE3AB}
+.mark{width:22px;height:22px;border-radius:7px;background:var(--accent);display:grid;place-items:center;flex:none}
+.fab{position:absolute;right:12px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.14);display:grid;place-items:center;z-index:12}
+#app.res .fab{display:none}
+
+.widget{position:absolute;left:0;right:0;bottom:100px;z-index:12;transition:opacity .25s}
+.wrow{display:flex;gap:10px;padding-left:16px}
+.card{background:#fff;border-radius:20px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+.wcard{width:calc(var(--w,390)*1px - 32px);flex:none;padding:15px 18px 14px;display:block}
+.wcard .top{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.wcard .hint{margin-left:auto;font-size:12px;color:var(--accent-d);font-weight:700;display:flex;align-items:center;gap:2px}
+.wcard .amt{font-size:25px;font-weight:800;margin:6px 0 2px;letter-spacing:-0.6px}
+.wcard .amt small{font-size:14px;font-weight:600;color:var(--sub);margin-left:6px;letter-spacing:-0.2px}
+.bar{height:8px;border-radius:4px;background:#EEF0F2;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .5s}
+.bar.over i{background:var(--warn)}
+.wcard .bar{margin:8px 0 9px}
+.wcard .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.wcard .meta b{color:var(--ink)}
+.peek{width:60px;flex:none;background:linear-gradient(135deg,#2E3854,#46527A);border-radius:20px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:9px}
+.dots i{width:6px;height:6px;border-radius:3px;background:#CDD1D6}
+.dots i.on{width:16px;background:var(--accent)}
+.tabbar{position:absolute;left:14px;right:14px;bottom:24px;height:64px;border-radius:32px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);display:flex;justify-content:space-around;align-items:center;padding:0 6px;z-index:15;transition:transform .3s}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:#4A4F57;width:64px;height:54px;justify-content:center;border-radius:27px}
+.tab.on{background:var(--accent-soft);color:var(--accent-d)}
+#app.res .widget{opacity:0;pointer-events:none}
+#app.res .tabbar{transform:translateY(140px)}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;top:calc(var(--h,844)*1px);background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.12);z-index:30;display:flex;flex-direction:column;transition:top .38s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+#app.res .sheet{top:calc(var(--h,844)*1px - 380px)}
+#app.res.up .sheet{top:160px}
+.grab{height:26px;flex:none;display:grid;place-items:center;cursor:grab;touch-action:none}
+.grab i{width:40px;height:5px;border-radius:3px;background:#D9DCE0}
+.sc{flex:1;overflow-y:auto;padding:0 18px 28px;overscroll-behavior:contain}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.sh h2{font-size:21px;font-weight:800;letter-spacing:-0.5px}
+.sh h2 small{font-size:14px;font-weight:700;color:var(--sub);margin-left:6px}
+.ssub{font-size:12.5px;color:var(--sub);margin-top:3px}
+.ssub b{color:var(--good);font-weight:700}
+.sw{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;white-space:nowrap;padding:4px 0}
+.sw i{width:34px;height:20px;border-radius:10px;background:#C7CBD1;position:relative;transition:background .2s;flex:none}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on i{background:var(--accent)}
+.sw.on i::after{left:16px}
+.explain{font-size:11.5px;color:var(--sub);background:var(--bg);border-radius:10px;padding:7px 10px;margin-top:10px;line-height:1.45}
+.banner{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.4}
+.banner b{color:var(--accent-d)}
+.sec{font-size:15px;font-weight:800;margin:18px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec span{font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.secsub{font-size:12px;color:var(--sub);margin-bottom:8px}
+.row{display:grid !important;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;width:100%;padding:12px 0;border-bottom:1px solid #F1F2F4}
+.row:last-of-type{border-bottom:0}
+.rk{font-size:14px;font-weight:800;color:var(--mute);padding-top:1px;text-align:center}
+.row.best .rk{color:var(--accent-d)}
+.rst{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rpd{font-size:12.5px;color:var(--sub);margin-top:2px}
+.lbl{font-size:11px;font-weight:800;padding:2px 7px;border-radius:9px;background:var(--accent);color:#fff;white-space:nowrap}
+.lbl.kl{background:var(--warn-soft);color:var(--warn)}
+.lbl.mid{background:#EEF0F2;color:#5B616A}
+.note{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;display:inline-flex;gap:4px;align-items:center;margin-top:6px}
+.note.ok{background:var(--good-soft);color:var(--good)}
+.note.no{background:var(--warn-soft);color:var(--warn)}
+.rr{text-align:right}
+.pr{font-size:17px;font-weight:800;letter-spacing:-0.4px;white-space:nowrap}
+.unit{font-size:11px;color:var(--sub);margin-top:3px;white-space:nowrap}
+.unit b{color:var(--ink)}
+.pair{display:grid;grid-template-columns:40px 1fr auto;gap:11px;align-items:center;padding:11px 12px;border-radius:16px;border:1.5px solid var(--line);margin-bottom:8px}
+.pair.home{border-style:dashed;border-color:#8EDDB0;background:#FBFEFC}
+.pico{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--accent-d)}
+.pair.home .pico{background:var(--accent-soft)}
+.pn{font-size:14.5px;font-weight:800}
+.pn small{font-size:12px;font-weight:600;color:var(--sub);margin-left:4px}
+.pd{font-size:12px;color:var(--sub);margin-top:2px}
+.pd b{color:var(--ink)}
+.add{height:34px;border-radius:17px;padding:0 13px;background:var(--ink);color:#fff !important;font-size:13px;font-weight:800;white-space:nowrap}
+.add.done{background:var(--good-soft);color:var(--good) !important}
+.hm{font-size:12px;font-weight:800;color:var(--accent-d);white-space:nowrap}
+.kit{border-radius:18px;border:1.5px solid var(--accent);background:linear-gradient(180deg,#F1FCF5,#fff);padding:13px 14px;margin-bottom:10px}
+.kt{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.kn{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;gap:8px}
+.kn b{font-size:16px;font-weight:800}
+.kn .pr s{font-size:12px;color:var(--mute);font-weight:600;margin-right:6px}
+.ki{font-size:13px;margin-top:3px}
+.kf{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.kf .note{margin-top:0}
+.kmeta{font-size:11.5px;color:var(--sub);margin-top:6px}
+.kmeta b{color:var(--warn)}
+.back{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--sub);padding:2px 0 8px}
+.q{font-size:13.5px;font-weight:800;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.q span{font-size:11px;font-weight:600;color:var(--mute)}
+.opt{border-radius:16px;padding:11px 13px;margin-bottom:8px;border:1.5px solid var(--line);display:grid !important;grid-template-columns:1fr auto;row-gap:5px;width:100%}
+.opt.on{border-color:var(--accent);background:linear-gradient(180deg,#F1FCF5,#fff)}
+.opt .nm{font-size:14.5px;font-weight:700}
+.opt .note{margin-top:0;justify-self:start}
+.opt .unit{align-self:center;margin:0}
+.budget{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:14px;padding:10px 13px;font-size:13px;color:var(--sub);margin-top:2px;gap:8px}
+.budget b{color:var(--ink);font-size:14.5px}
+.budget .ar{color:var(--accent-d);font-weight:800}
+.acts{display:grid;grid-template-columns:96px 1fr;gap:8px;margin-top:11px}
+.btn{height:54px;border-radius:16px;display:grid !important;place-items:center;font-size:16.5px;font-weight:800;text-align:center !important}
+.btn.acc{background:var(--accent);color:#fff !important}
+.btn.navy{background:var(--navy);color:#fff !important}
+.btn.line{background:#F1F2F4}
+.foot{font-size:10.5px;color:var(--mute);text-align:center;margin-top:14px;line-height:1.5}
+
+.sov{position:absolute;inset:0;background:#fff;z-index:60;padding-top:50px;display:flex;flex-direction:column}
+.sbar{display:flex;align-items:center;gap:6px;padding:4px 16px 10px 8px;border-bottom:1px solid #F1F2F4}
+.ibtn{width:40px;height:40px;display:grid;place-items:center;flex:none}
+.sin{flex:1 1 0;width:0;height:46px;border-radius:23px;background:var(--bg);display:flex;align-items:center;padding:0 6px 0 16px}
+.sin input{flex:1;border:0;background:none;font:inherit;font-size:16.5px;font-weight:700;color:var(--ink);outline:none;min-width:0}
+.sin input::placeholder{color:#9AA0A6;font-weight:500}
+.sbody{flex:1;overflow-y:auto;padding:16px 18px 30px}
+.sh3{font-size:13px;font-weight:800;color:#8A9098;margin:4px 0 10px}
+.recent{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px}
+.recent button{height:34px;border-radius:17px;border:1px solid #E3E5E8;padding:0 13px;font-size:13.5px;font-weight:600}
+.sug{display:grid !important;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid #F4F5F6}
+.sug .pico{width:36px;height:36px;border-radius:11px}
+.sug .a{font-size:15.5px;font-weight:700}
+.sug .a mark{background:none;color:var(--accent-d)}
+.sug .b{font-size:12px;color:var(--sub);margin-top:1px}
+.empty{text-align:center;padding:40px 10px;color:var(--sub);font-size:14px;line-height:1.6}
+.empty b{color:var(--ink);font-size:16px;display:block;margin-bottom:6px}
+
+#budgetPane{background:var(--bg);top:44px;z-index:70;border-radius:24px 24px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s linear .4s;visibility:hidden}
+#budgetPane.open{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.dim{position:absolute;inset:0;z-index:65;background:rgba(20,24,30,.32);opacity:0;pointer-events:none;transition:opacity .3s}
+.dim.on{opacity:1;pointer-events:auto}
+.bgrab{position:absolute;left:0;right:0;top:0;height:30px;display:grid;place-items:center;z-index:5;touch-action:none;cursor:grab}
+.bgrab i{width:40px;height:5px;border-radius:3px;background:#D0D4D9}
+.setup{text-align:center;padding:26px 20px 22px}
+.setup .big{font-size:22px !important;margin:4px 0 6px !important;letter-spacing:-.5px !important}
+.setup p{font-size:13px;color:var(--sub);line-height:1.5;margin-bottom:14px}
+.setup .btn{width:100%}
+.empty2{font-size:13px;color:var(--sub);text-align:center;padding:18px 0 14px;line-height:1.55}
+.binput{display:flex;align-items:center;gap:8px;border:1.5px solid var(--accent);border-radius:14px;padding:0 14px;height:54px;margin-bottom:10px}
+.binput input{flex:1;border:0;outline:none;font:inherit;font-size:22px;font-weight:800;color:var(--ink);min-width:0;background:none;font-feature-settings:"tnum"}
+.binput span{font-size:17px;font-weight:700;color:var(--sub)}
+.berr{font-size:12px;color:var(--warn);min-height:16px;margin:-4px 0 8px}
+.wcard .setline{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}
+.wcard .setline b{color:#fff;background:var(--accent);border-radius:12px;padding:7px 12px;font-size:13px}
+.bscroll{position:absolute;inset:0;overflow-y:auto;padding:18px 16px 130px;overscroll-behavior:contain}
+.hdr{height:52px;display:flex;align-items:center;justify-content:space-between}
+.hdr .t{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:800}
+.seg{height:42px;background:#E9EBEE;border-radius:21px;display:grid;grid-template-columns:1fr 1fr;padding:4px;font-size:14px;font-weight:700;color:#7A8089;margin:5px 0 12px}
+.seg button{display:grid;place-items:center;border-radius:17px;text-align:center}
+.seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hero{padding:18px 20px 16px}
+.hero .k{font-size:13px;color:var(--sub);font-weight:600;display:flex;align-items:center;gap:6px}
+.pill{font-size:11px;font-weight:700;color:var(--sub);border:1px solid #D9DCE0;border-radius:9px;padding:0 7px}
+.hero .big{font-size:33px;font-weight:800;letter-spacing:-1px;margin:6px 0 2px}
+.hero .big.over{color:var(--warn)}
+.hero .of{font-size:13px;color:var(--sub)}
+.hero .bar{height:10px;margin:12px 0 10px;border-radius:5px}
+.hero .info{font-size:13px;background:var(--accent-soft);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;gap:8px}
+.hero .info b{color:var(--accent-d)}
+.hero .info.over{background:var(--warn-soft)}
+.hero .info.over b{color:var(--warn)}
+.row2{display:flex;gap:8px;margin:10px 0}
+.pillbtn{height:40px;border-radius:20px;background:#fff;border:1px solid #E3E5E8 !important;display:flex;align-items:center;gap:6px;padding:0 15px !important;font-size:13.5px;font-weight:600}
+.pillbtn b{font-weight:800}
+.stock{padding:14px 16px;margin-bottom:10px}
+.stock .tt{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;font-weight:800}
+.stock .tt span{font-size:11.5px;font-weight:600;color:var(--mute)}
+.sgrid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.schip{height:36px;border-radius:12px;background:var(--bg);display:flex;align-items:center;gap:6px;padding:0 11px;font-size:13.5px;font-weight:700}
+.schip small{font-size:11.5px;color:var(--sub);font-weight:600}
+.schip em{font-style:normal;font-size:11px;font-weight:800;color:var(--good);background:var(--good-soft);border-radius:7px;padding:1px 6px}
+.schip em.hot{color:var(--warn);background:var(--warn-soft)}
+.waste{display:flex;gap:12px;align-items:center;padding:13px 16px;border-radius:18px;background:#fff;border:1.5px dashed #8EDDB0}
+.waste .ico{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;flex:none}
+.waste .a{font-size:14px;font-weight:800}
+.waste .b{font-size:12px;color:var(--sub);margin-top:2px}
+.waste .b b{color:var(--accent-d)}
+.list{margin-top:12px;padding:6px 18px 4px}
+.day{font-size:12.5px;font-weight:800;color:#8A9098;margin:10px 0 2px}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:8px 0 9px;border-bottom:1px solid #F1F2F4}
+.tx .m{font-size:15px;font-weight:700}
+.tx .s{font-size:12px;color:var(--sub);margin-top:2px}
+.tx .r{text-align:right;flex:none}
+.tx .v{font-size:15.5px;font-weight:800}
+.tx .v.in{color:var(--blue)}
+.tx .bal{font-size:12px;color:var(--mute);margin-top:2px}
+.tx.new{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{background:var(--accent-soft)}100%{background:transparent}}
+.tag2{font-size:11px;color:var(--accent-d);font-weight:700;margin-left:4px}
+.bbottom{position:absolute;left:0;right:0;bottom:0;padding:20px 16px 26px;background:linear-gradient(180deg,rgba(246,247,249,0),var(--bg) 26%);display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:10}
+
+.toast{position:absolute;left:16px;right:16px;bottom:30px;z-index:85;background:rgba(29,34,40,.94);color:#fff;border-radius:16px;padding:13px 14px 13px 16px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:10px;transform:translateY(160px);transition:transform .3s cubic-bezier(.2,.8,.2,1);line-height:1.4}
+.toast.show{transform:none}
+.toast span{flex:1}
+.toast button{color:#7FE3AB !important;font-weight:800;white-space:nowrap;padding:4px 2px}
+.modal{position:absolute;inset:0;z-index:95;background:rgba(20,24,30,.38);display:flex;align-items:flex-end}
+.mbox{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 18px 30px}
+.mbox h3{font-size:18px;font-weight:800}
+.mbox p{font-size:13px;color:var(--sub);margin:4px 0 14px;line-height:1.5}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.presets button{height:46px;border-radius:14px;border:1.5px solid var(--line) !important;font-size:14px;font-weight:800;text-align:center !important}
+.presets button.on{border-color:var(--accent) !important;background:var(--accent-soft);color:var(--accent-d)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (prefers-reduced-motion:reduce){#app *{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="frame"><div id="app">
+  <div class="status"><span class="num">9:41</span><span class="r">
+    <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1D2228"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1D2228"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1D2228"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1D2228"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#1D2228" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#1D2228"/></svg>
+  </span></div>
+
+  <div class="pager" id="pager">
+    <section class="pane" id="mapPane" aria-label="장보기 지도">
+      <div id="nmap"></div>
+      <div class="demo">매장 위치는 실제 · 가격·키트는 예시</div>
+      <div class="maperr" id="mapErr" hidden><b>지도를 불러오지 못했어요</b>네이버 클라우드 Maps Application의 Web 서비스 URL이 <b style="display:inline;font-size:13.5px">http://wandowando.github.io</b> 인지, Dynamic Map이 선택되어 있는지 확인해 주세요. 지도 없이도 검색과 예산 통장은 작동해요.</div>
+
+      <div class="search" id="searchBar">
+        <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1C5.6 1 1.5 5 1.5 10.2 1.5 17 11 25 11 25s9.5-8 9.5-14.8C20.5 5 16.4 1 11 1z" fill="#1EC86B"/><circle cx="11" cy="10" r="3.6" fill="#fff"/></svg>
+        <button class="q ph" id="searchOpen">재료 검색 · 예: 두부, 대파</button>
+        <button class="xbtn" id="searchClear" hidden aria-label="검색 지우기"><i><svg width="8" height="8" viewBox="0 0 8 8"><path d="M1 1l6 6M7 1L1 7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></i></button>
+      </div>
+      <button class="route" data-toast="길찾기는 제휴 이후 실제 경로 안내로 연결돼요" aria-label="길찾기"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 19v-5a4 4 0 0 1 4-4h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 5.5l4.5 4.5L14 14.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="chips" id="chips"></div>
+      <button class="fab" style="top:166px" data-toast="지도 레이어는 프로토타입에서 고정이에요" aria-label="레이어"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z" fill="none" stroke="#2A2F36" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 12.5l9 5 9-5" fill="none" stroke="#2A2F36" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <button class="fab" style="top:218px" id="locBtn" aria-label="현재 위치"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#2A2F36" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="#2A2F36"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#2A2F36" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+
+      <div class="widget" id="widget">
+        <div class="wrow"><button class="card wcard" id="wcard" aria-label="식재료 예산 통장 열기"></button></div>
+      </div>
+      <nav class="tabbar" id="tabbar"></nav>
+
+      <div class="sheet" id="sheet">
+        <div class="grab" id="grab" role="button" aria-label="목록 펼치기"><i></i></div>
+        <div class="sc" id="sc"></div>
+      </div>
+    </section>
+
+  </div>
+  <div class="dim" id="dim"></div>
+  <section class="pane" id="budgetPane" aria-label="식재료 예산 통장" aria-hidden="true">
+    <div class="bgrab" id="bgrab"><i></i></div>
+    <div class="bscroll" id="bscroll"></div>
+    <div class="bbottom"><button class="btn navy" id="closeBudget">지도로 돌아가기</button><button class="btn acc" id="fillBtn">예산 정하기</button></div>
+  </section>
+
+  <div class="sov" id="sov" hidden>
+    <div class="sbar">
+      <button class="ibtn" id="sovBack" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#1D2228" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <form class="sin" id="sform" autocomplete="off"><input id="sinput" type="search" enterkeyhint="search" placeholder="재료 검색 · 예: 두부, 대파" aria-label="재료 검색"></form>
+    </div>
+    <div class="sbody" id="sbody"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+  <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+  <div class="home-ind"></div>
+</div></div>
+<p class="cap">식비게이션 컨셉 프로토타입 · 매장 위치는 실제, 가격과 키트는 제휴를 가정한 예시 · 휴대폰으로 열면 전체 화면</p>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const won = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('ko-KR') + '원';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- 매장: 이름·주소는 실제(팀 제공), 좌표는 열 때 네이버 Geocoding으로 변환
+        가격·상품·마감 짝꿍 키트는 제휴를 가정한 예시 데이터 ---- */
+const SCHOOL = {lat:37.059946, lng:127.357543};   // 동아방송예술대학교
+const ME = {lat:SCHOOL.lat, lng:SCHOOL.lng};       // 내 위치(위치 권한이 있으면 실제 위치로 바뀜)
+const ADDR = '경기도 안성시 삼죽면 진촌리 ';
+/* lat/lng 는 Geocoding 실패 시 쓰는 임시 좌표(학교 주변) */
+const S = {
+  gs1: {n:'GS25 동아대입구점', addr:ADDR + '399-3', t:'cvs', lat:37.0570, lng:127.3555},
+  gs2: {n:'GS25 동아방송대점', addr:ADDR + '559-6', t:'cvs', lat:37.0588, lng:127.3590},
+  cu1: {n:'CU 안성진촌원룸점', addr:ADDR + '633-7', t:'cvs', lat:37.0610, lng:127.3600},
+  cu2: {n:'CU 동아방송대원룸점', addr:ADDR + '569-1', t:'cvs', lat:37.0585, lng:127.3600},
+  em: {n:'이마트24 동아방송대점', addr:ADDR + '560-2', t:'cvs', lat:37.0590, lng:127.3595},
+  se: {n:'세븐일레븐 동아방송예술대점', addr:ADDR + '632-18', t:'cvs', lat:37.0612, lng:127.3592}
+};
+Object.values(S).forEach(x => { x.kind = '편의점'; x.hours = '24시간'; x.geo = false; });
+/* use = 혼자 소비기한 안에 먹을 수 있다고 가정한 비율(예시 가정치) */
+const P = {
+  '대파': [
+    {s:'gs1', n:'손질 대파', size:100, u:'g', price:1500, use:1},
+    {s:'cu1', n:'대파', size:300, u:'g', price:2200, use:.6},
+    {s:'em', n:'손질 대파 소포장', size:150, u:'g', price:1900, use:1},
+    {s:'se', n:'대파 반 단', size:500, u:'g', price:2900, use:.4}],
+  '두부': [
+    {s:'gs1', n:'두부 반 모', size:150, u:'g', price:1300, use:1},
+    {s:'gs2', n:'두부 1모', size:300, u:'g', price:2200, use:.6},
+    {s:'cu1', n:'두부 1모', size:300, u:'g', price:2000, use:.6},
+    {s:'cu2', n:'두부 반 모', size:150, u:'g', price:1200, use:1},
+    {s:'em', n:'국산 두부 1모', size:300, u:'g', price:2500, use:.6},
+    {s:'se', n:'두부 반 모', size:150, u:'g', price:1400, use:1}],
+  '계란': [
+    {s:'gs1', n:'계란 4구', size:4, u:'개', price:2300, use:1},
+    {s:'gs2', n:'계란 10구', size:10, u:'개', price:4500, use:.7},
+    {s:'cu1', n:'계란 6구', size:6, u:'개', price:3000, use:1},
+    {s:'cu2', n:'계란 2구', size:2, u:'개', price:1300, use:1},
+    {s:'em', n:'계란 10구', size:10, u:'개', price:4300, use:.7},
+    {s:'se', n:'계란 4구', size:4, u:'개', price:2400, use:1}],
+  '양파': [
+    {s:'gs2', n:'깐양파 1개', size:200, u:'g', price:1100, use:1},
+    {s:'cu1', n:'양파 2개', size:400, u:'g', price:1700, use:1},
+    {s:'em', n:'양파 1망', size:1000, u:'g', price:3500, use:.4},
+    {s:'se', n:'깐양파 2개', size:400, u:'g', price:2000, use:1}],
+  '애호박': [
+    {s:'gs1', n:'애호박 반 개', size:150, u:'g', price:1400, use:1},
+    {s:'cu2', n:'애호박 1개', size:300, u:'g', price:2200, use:.6},
+    {s:'em', n:'애호박 1개', size:300, u:'g', price:2300, use:.6}],
+  '콩나물': [
+    {s:'gs2', n:'콩나물', size:200, u:'g', price:1300, use:.8},
+    {s:'cu1', n:'콩나물 소포장', size:150, u:'g', price:1100, use:1},
+    {s:'se', n:'콩나물', size:300, u:'g', price:1700, use:.5}],
+  '된장': [
+    {s:'gs1', n:'된장 1회분', size:30, u:'g', price:900, use:1},
+    {s:'cu2', n:'된장 소용량', size:170, u:'g', price:2300, use:1},
+    {s:'em', n:'된장 1회분', size:30, u:'g', price:1000, use:1}]
+};
+/* 보완재: 함께 쓰면 한 끼가 완성되는 짝꿍 */
+const PAIR = {
+  '두부': [['애호박','된장찌개'],['된장','된장찌개'],['대파','두부조림']],
+  '대파': [['계란','파 계란국'],['두부','두부조림']],
+  '계란': [['대파','파 계란볶음밥'],['양파','양파 계란덮밥']],
+  '양파': [['계란','양파 계란덮밥'],['애호박','애호박 양파볶음']],
+  '애호박': [['두부','된장찌개'],['양파','애호박 양파볶음']],
+  '콩나물': [['대파','콩나물국'],['두부','콩나물 두부국']],
+  '된장': [['두부','된장찌개'],['애호박','된장찌개']]
+};
+const ALIAS = {'파':'대파','달걀':'계란','호박':'애호박','두부 반 모':'두부'};
+const KITS0 = [
+  {id:'k1', s:'cu2', n:'된장찌개 1인 키트', items:'두부 반 모 + 애호박 반 개 + 된장 1회분', keys:['두부','애호박','된장'], price:3200, sep:4100, until:'21:00', left:2, pair:'대파'},
+  {id:'k2', s:'gs1', n:'콩나물 두부국 1인 키트', items:'콩나물 소포장 + 두부 반 모', keys:['콩나물','두부'], price:1900, sep:2400, until:'22:00', left:3, pair:'대파'},
+  {id:'k3', s:'em', n:'애호박 양파볶음 1인 키트', items:'애호박 반 개 + 깐양파 1개', keys:['애호박','양파'], price:1800, sep:2300, until:'23:00', left:1, pair:'계란'}
+];
+const INGS = ['대파','두부','계란','양파','애호박','콩나물','된장'];
+
+const ICON = {
+  mart:'<svg width="13" height="13" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7" fill="none" stroke="CUR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.7" fill="CUR"/><circle cx="17" cy="19" r="1.7" fill="CUR"/></svg>',
+  cvs:'<svg width="13" height="13" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4z" fill="none" stroke="CUR" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 20v-6h4v6" fill="none" stroke="CUR" stroke-width="2"/></svg>',
+  veg:'<svg width="13" height="13" viewBox="0 0 24 24"><path d="M6 20c-1-5 2-10 9-13-1 7-4 11-9 13z" fill="CUR"/><path d="M15 7c1.5-2 3.5-3 5-3-.3 2-1.8 3.6-3.6 4.2" fill="none" stroke="CUR" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+const MARK = '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2c-4 0-7 3-7 7 0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" fill="#fff"/><circle cx="12" cy="9" r="2.6" fill="#03C75A"/></svg>';
+const CHECK = '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---- 날짜: 이번 주 월요일 기준 ---- */
+const now = new Date();
+const dow = (now.getDay() + 6) % 7;
+const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+const dayDate = i => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+const md = d => (d.getMonth() + 1) + '.' + d.getDate();
+const WD = ['월','화','수','목','금','토','일'];
+const WEEK = monday.getFullYear() + '-' + (monday.getMonth() + 1) + '-' + monday.getDate();
+function distM(a, b) {
+  const R = 6371000, t = Math.PI / 180;
+  const dl = (b.lat - a.lat) * t, dn = (b.lng - a.lng) * t;
+  const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+/* 직선거리 × 1.3 을 걷는 거리로, 분당 67m(시속 4km)로 계산 */
+const walkM = s => Math.round(distM(ME, S[s]) * 1.3 / 10) * 10;
+const walkMin = s => '도보 ' + Math.max(1, Math.round(walkM(s) / 67)) + '분';
+const walkTxt = s => walkMin(s) + ' · ' + (walkM(s) >= 1000 ? (walkM(s) / 1000).toFixed(1) + 'km' : walkM(s) + 'm');
+
+function fresh() {
+  return {
+    mode:'home', q:null, view:'list', store:null, opt:0, real:true, up:false,
+    budget:null,
+    tx:[],
+    home:[{k:'대파', a:'반 단', d:3},{k:'계란', a:'3개', d:6},{k:'양파', a:'1개', d:2}],
+    kits:KITS0.map(k => ({...k, done:false})),
+    added:{}
+  };
+}
+let st = fresh();
+/* 이 휴대폰에만 저장: 예산·담은 내역·예약 (같은 주에만 유지) */
+const KEY = 'sikvigation.v2';
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({week:WEEK, budget:st.budget, tx:st.tx, home:st.home, kits:st.kits, added:st.added})); } catch (e) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!d) return;
+    if (d.week === WEEK) { st.budget = d.budget; st.tx = d.tx || []; st.home = d.home || st.home; st.kits = d.kits || st.kits; st.added = d.added || {}; }
+    else { st.budget = d.budget; }   // 새 주가 되면 예산 금액만 이어서 쓰고 내역은 비움
+  } catch (e) {}
+}
+load();
+
+const eff = p => p.u === 'g' ? p.price / (p.size * p.use) * 100 : p.price / (p.size * p.use);
+const effTxt = p => p.u === 'g' ? '먹는 양 100g당 <b class="num">' + won(eff(p)) + '</b>' : '먹는 1개당 <b class="num">' + won(eff(p)) + '</b>';
+const key = p => st.real ? eff(p) : p.price;
+const noteHtml = p => p.use >= .95
+  ? '<span class="note ok">' + CHECK + '기한 안에 다 먹을 수 있어요</span>'
+  : '<span class="note no">약 ' + Math.round((1 - p.use) * 100) + '% 남아 버릴 수 있어요 · 약 ' + won(Math.round(p.price * (1 - p.use) / 10) * 10) + '</span>';
+const spent = () => st.tx.reduce((a, t) => a - t.v, 0);
+const remain = () => (st.budget || 0) - spent();
+const daysLeft = () => 7 - dow;
+const atHome = k => st.home.find(h => h.k === k);
+const bestAt = (k, s) => (P[k] || []).filter(p => !s || p.s === s).slice().sort((a, b) => key(a) - key(b))[0];
+const storeRows = k => {
+  const by = {};
+  (P[k] || []).forEach(p => { if (!by[p.s] || key(p) < key(by[p.s])) by[p.s] = p; });
+  return Object.values(by).sort((a, b) => key(a) - key(b));
+};
+const kitsFor = k => st.kits.filter(x => !k || x.keys.includes(k));
+
+/* ---- 렌더 ---- */
+function renderChips() {
+  const items = ['<button class="chip brand" data-act="home"><span class="mark">' + MARK + '</span>식비게이션</button>',
+    '<button class="chip' + (st.mode === 'kit' ? ' on' : '') + '" data-act="kit"><span class="pc">%</span>마감 짝꿍 키트</button>']
+    .concat(INGS.filter(k => k !== '된장').map(k => '<button class="chip' + (st.q === k && st.mode === 'res' ? ' on' : '') + '" data-q="' + k + '">' + k + '</button>'));
+  $('#chips').innerHTML = items.join('');
+}
+function pinHtml(s, label, opts) {
+  const o = opts || {};
+  const st0 = S[s];
+  const cls = ['pin', o.best ? 'best' : '', st.store === s && st.view === 'store' ? 'sel' : ''].join(' ');
+  const ic = ICON[st0.t].replace(/CUR/g, o.best ? '#fff' : '#4B515A');
+  return '<button class="' + cls + '" data-s="' + s + '"><span class="b"><span class="ic">' + ic + '</span><span class="p' + (o.nm ? ' nm' : ' num') + '">' + esc(label) + '</span>' + (o.tag ? '<span class="tag">' + o.tag + '</span>' : '') + '</span><span class="t"></span>' + (o.nm ? '' : '<span class="n">' + esc(st0.n) + '</span>') + '</button>';
+}
+let map = null, markers = [], meMarker = null, pinList = [], pinSig = '', viewSig = '';
+const hasMap = () => !!(window.naver && naver.maps && !window.__mapAuthFail);
+function initMap() {
+  if (!(window.naver && naver.maps)) { $('#mapErr').hidden = false; return; }
+  map = new naver.maps.Map('nmap', {
+    center: new naver.maps.LatLng(ME.lat, ME.lng), zoom: 17, minZoom: 12,
+    zoomControl: false, scaleControl: false, mapDataControl: false, mapTypeControl: false,
+    logoControlOptions: {position: naver.maps.Position.LEFT_CENTER}
+  });
+  meMarker = new naver.maps.Marker({position: new naver.maps.LatLng(ME.lat, ME.lng), map, zIndex: 1,
+    icon: {content: '<div style="position:relative;width:0;height:0"><div class="me"></div></div>', anchor: new naver.maps.Point(0, 0)}});
+  viewSig = 'home|null';   // 처음엔 내 위치 중심 17레벨 그대로
+  geocodeStores();
+}
+function drawMarkers() {
+  if (!map) return;
+  const sig = JSON.stringify(pinList) + st.view + st.store;
+  if (sig !== pinSig) {
+    pinSig = sig;
+    markers.forEach(m => m.setMap(null));
+    markers = pinList.map(([s, label, o]) => {
+      const mk = new naver.maps.Marker({position: new naver.maps.LatLng(S[s].lat, S[s].lng), map, zIndex: o.best ? 100 : 10,
+        icon: {content: '<div style="position:relative;width:0;height:0">' + pinHtml(s, label, o) + '</div>', anchor: new naver.maps.Point(0, 0)}});
+      naver.maps.Event.addListener(mk, 'click', () => pinClick(s));
+      return mk;
+    });
+  }
+  const vs = st.mode + '|' + st.q;
+  if (vs !== viewSig) {
+    viewSig = vs;
+    if (st.mode === 'home') { map.morph(new naver.maps.LatLng(ME.lat, ME.lng), 17); return; }
+    const b = new naver.maps.LatLngBounds();
+    pinList.forEach(([s]) => b.extend(new naver.maps.LatLng(S[s].lat, S[s].lng)));
+    b.extend(new naver.maps.LatLng(ME.lat, ME.lng));
+    map.fitBounds(b, {top: 190, right: 50, bottom: st.mode === 'home' ? 280 : 410, left: 50});
+  }
+}
+function pinClick(s) {
+  if (st.mode === 'home') { toast(S[s].n + ' · 재료를 검색하면 1인분 가격이 보여요', '검색', openSearch); return; }
+  if (st.mode === 'kit') { st.up = true; render(); return; }
+  st.view = 'store'; st.store = s; st.opt = 0; render(); $('#sc').scrollTop = 0;
+}
+function renderPins() {
+  let list = [];
+  if (st.mode === 'home') {
+    list = Object.keys(S).map(s => [s, S[s].n, {nm:true}]);
+  } else if (st.mode === 'kit') {
+    list = st.kits.map(k => [k.s, won(k.price), {tag:'키트'}]);
+  } else {
+    list = storeRows(st.q).map((p, i) => {
+      const hasKit = st.kits.some(k => k.s === p.s && k.keys.includes(st.q));
+      return [p.s, won(p.price), {best:i === 0, tag:i === 0 ? '최저' : (hasKit ? '키트' : '')}];
+    });
+  }
+  pinList = list;
+  drawMarkers();
+}
+function kitHtml(k) {
+  const pair = atHome(k.pair);
+  return '<div class="kit"><div class="kt"><span class="lbl kl">마감 짝꿍 키트</span>' + esc(S[k.s].n) + ' · ' + walkMin(k.s) + '</div>' +
+    '<div class="kn"><b>' + esc(k.n) + '</b><span class="pr num"><s>' + won(k.sep) + '</s>' + won(k.price) + '</span></div>' +
+    '<div class="ki">' + esc(k.items) + '</div>' +
+    '<div class="kmeta">제휴 가정 예시 · 마감 임박 재고로 구성 · 오늘 <b>' + k.until + '</b>까지 · 남은 키트 ' + k.left + '개</div>' +
+    '<div class="kf">' + (pair ? '<span class="note ok">' + CHECK + '집에 남은 ' + pair.k + '와 짝꿍이에요</span>' : '<span></span>') +
+    '<button class="add' + (k.done ? ' done' : '') + '" data-kit="' + k.id + '">' + (k.done ? '예약됨' : '픽업 예약') + '</button></div></div>';
+}
+function pairsHtml(q, storeOnly) {
+  const list = (PAIR[q] || []).map(([k, dish]) => {
+    const h = atHome(k);
+    if (h) return '<div class="pair home"><div class="pico">' + k.slice(0, 2) + '</div><div><div class="pn">' + k + '<small>' + dish + '</small></div><div class="pd">집에 <b>' + h.a + '</b> 있어요 · 기한 D-' + h.d + ' · 새로 사지 않아도 돼요</div></div><span class="hm">집에 있어요</span></div>';
+    const p = bestAt(k, storeOnly);
+    if (!p) return '';
+    const id = k + '|' + p.s + '|' + p.n;
+    const done = st.added[id];
+    return '<div class="pair"><div class="pico">' + k.slice(0, 2) + '</div><div><div class="pn">' + k + '<small>' + dish + '</small></div><div class="pd">' + (storeOnly ? '' : esc(S[p.s].n) + ' · ') + esc(p.n) + ' · <b class="num">' + won(p.price) + '</b></div></div><button class="add' + (done ? ' done' : '') + '" data-add="' + esc(id) + '">' + (done ? '담았어요' : '담기') + '</button></div>';
+  }).join('');
+  return list;
+}
+function renderSheet() {
+  const sc = $('#sc');
+  if (st.mode === 'kit') {
+    sc.innerHTML = '<div class="sh"><h2>마감 짝꿍 키트<small>' + st.kits.length + '곳</small></h2></div>' +
+      '<div class="ssub">버려질 마감 임박 재고를 함께 쓰는 재료끼리 묶은 1인분 키트</div>' +
+      '<div style="margin-top:12px">' + st.kits.map(kitHtml).join('') + '</div>' +
+      '<p class="foot">매장 위치는 실제 · 키트와 가격은 제휴를 가정한 예시이며 실제 매장의 상품·가격이 아닙니다</p>';
+    return;
+  }
+  if (st.mode !== 'res') { sc.innerHTML = ''; return; }
+  const q = st.q;
+  if (st.view === 'store') { sc.innerHTML = storeHtml(q, st.store); return; }
+  const rows = storeRows(q);
+  const h = atHome(q);
+  const kits = kitsFor(q);
+  sc.innerHTML =
+    '<div class="sh"><div><h2>' + q + '<small>1인분 최저가</small></h2><div class="ssub">매장 ' + rows.length + '곳 · ' + (st.real ? '1인분 실질가' : '판매가') + ' 낮은 순 · 예시 가격</div></div>' +
+    '<button class="sw' + (st.real ? ' on' : '') + '" id="realSw" aria-pressed="' + st.real + '">1인분 실질가<i></i></button></div>' +
+    (st.real ? '<div class="explain">1인분 실질가 = 혼자 소비기한 안에 먹을 수 있는 양을 기준으로 다시 계산한 가격이에요. 싸도 남아서 버리면 비싼 장보기예요.</div>' : '<div class="explain">판매가 기준이에요. 큰 묶음이 싸 보여도 혼자 다 먹기 어려울 수 있어요.</div>') +
+    (h ? '<div class="banner"><span class="mark">' + MARK + '</span><span>집에 <b>' + q + ' ' + h.a + '</b>가 있어요 (기한 D-' + h.d + '). 먼저 쓰고, 부족할 때 사세요.</span></div>' : '') +
+    '<div>' + rows.map((p, i) =>
+      '<button class="row' + (i === 0 ? ' best' : '') + '" data-open="' + p.s + '"><span class="rk">' + (i + 1) + '</span><span><span class="rst">' + esc(S[p.s].n) + (i === 0 ? '<span class="lbl">최저</span>' : '') + '</span><span class="rpd" style="display:block">' + esc(p.n) + ' · ' + walkMin(p.s) + '</span>' + noteHtml(p) + '</span><span class="rr"><span class="pr num" style="display:block">' + won(p.price) + '</span><span class="unit" style="display:block">' + effTxt(p) + '</span></span></button>').join('') + '</div>' +
+    '<div class="sec" id="pairSec">' + q + '와 짝꿍 재료<span>보완재 추천</span></div>' +
+    '<div class="secsub">함께 쓰면 한 끼가 완성되는 재료예요. 집에 있는 재료부터 짝지어 드려요.</div>' +
+    pairsHtml(q) +
+    (kits.length ? '<div class="sec">' + q + '가 들어간 마감 짝꿍 키트<span>오늘만</span></div>' + kits.map(kitHtml).join('') : '') +
+    '<p class="foot">매장 위치는 실제 · 가격, 상품, 남김 비율은 제휴를 가정한 예시이며 실제 매장의 가격이 아닙니다</p>';
+}
+function storeHtml(q, s) {
+  const opts = (P[q] || []).filter(p => p.s === s).sort((a, b) => key(a) - key(b));
+  if (!opts.length) {
+    return '<button class="back" data-back="1">‹ ' + q + ' 목록</button><div class="sh"><h2>' + esc(S[s].n) + '</h2></div><div class="ssub">' + S[s].kind + ' · ' + walkTxt(s) + '</div><div class="empty">이 매장에는 ' + q + ' 가격 정보가 없어요</div>';
+  }
+  const sel = opts[Math.min(st.opt, opts.length - 1)];
+  const isBest = storeRows(q)[0].s === s;
+  const r = remain();
+  const kits = st.kits.filter(k => k.s === s && k.keys.includes(q));
+  return '<button class="back" data-back="1">‹ ' + q + ' 목록</button>' +
+    '<div class="sh"><h2>' + esc(S[s].n) + (isBest ? ' <span class="lbl" style="vertical-align:4px">최저</span>' : '') + '</h2></div>' +
+    '<div class="ssub">' + S[s].kind + ' · ' + walkTxt(s) + ' · <b>영업 중</b> ' + S[s].hours + '</div>' +
+    '<div class="q">' + q + ', 어떤 걸 살까요?<span>예시 가격 · 1인 기준</span></div>' +
+    opts.map((p, i) => '<button class="opt' + (p === sel ? ' on' : '') + '" data-opt="' + i + '"><span class="nm">' + esc(p.n) + ' ' + p.size + p.u + '</span><span class="pr num" style="text-align:right">' + won(p.price) + '</span>' + noteHtml(p) + '<span class="unit">' + effTxt(p) + '</span></button>').join('') +
+    (st.budget === null ? '<div class="budget"><span>이번 주 예산을 정하면 남는 금액을 보여 드려요</span><button class="hm" id="setBudget2">예산 정하기</button></div>'
+      : '<div class="budget"><span>담으면 이번 주 예산</span><span><b class="num">' + won(r) + '</b> <span class="ar">→</span> <b class="num" style="color:' + (r - sel.price < 0 ? 'var(--warn)' : 'var(--accent-d)') + '">' + won(r - sel.price) + '</b></span></div>') +
+    '<div class="acts"><button class="btn line" data-toast="길찾기는 제휴 이후 실제 경로 안내로 연결돼요">길찾기</button><button class="btn acc" id="buyBtn">예산에 담기</button></div>' +
+    '<div class="sec">이 매장의 짝꿍 재료<span>보완재 추천</span></div>' + pairsHtml(q, s) +
+    kits.map(kitHtml).join('') +
+    '<p class="foot">이 매장의 실제 가격이 아닌 제휴 가정 예시 가격입니다</p>';
+}
+function renderWidget() {
+  const top = '<span class="top"><span class="mark">' + MARK + '</span>이번 주 식비 예산<span class="hint">눌러서 예산 통장 <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#029E48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>';
+  if (st.budget === null) {
+    $('#wcard').innerHTML = top + '<span class="amt" style="display:block;font-size:21px">이번 주 예산을 정해 주세요</span>' +
+      '<span class="setline"><span>한 주에 장보기에 쓸 금액을 직접 입력해요</span><b>예산 정하기</b></span>';
+    return;
+  }
+  const r = remain(), pct = Math.max(0, Math.min(100, spent() / st.budget * 100));
+  $('#wcard').innerHTML = top +
+    '<span class="amt num" style="display:block' + (r < 0 ? ';color:var(--warn)' : '') + '">' + (r < 0 ? won(-r) + ' 초과' : won(r) + ' 남음') + '<small>/ ' + won(st.budget) + '</small></span>' +
+    '<span class="bar' + (r < 0 ? ' over' : '') + '" style="display:block"><i style="width:' + pct + '%"></i></span>' +
+    '<span class="meta"><span>일요일까지 <b>' + daysLeft() + '일</b> · 하루 약 <b class="num">' + won(Math.max(0, Math.floor(r / daysLeft() / 10) * 10)) + '</b></span><span>집에 남은 재료 <b>' + st.home.length + '개</b></span></span>';
+}
+function renderTabs() {
+  const tabs = [['발견','<path d="M12 2.5c-3.9 0-7 3-7 6.9C5 14.6 12 21.5 12 21.5s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="none" stroke="CUR" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="CUR"/>'],
+    ['이동','<path d="M12 2.8l9.2 9.2-9.2 9.2L2.8 12z" fill="none" stroke="CUR" stroke-width="2" stroke-linejoin="round"/>'],
+    ['식비게이션',null],
+    ['저장','<path d="M12 3.2l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6L3.3 9.6l6-.9z" fill="none" stroke="CUR" stroke-width="2" stroke-linejoin="round"/>'],
+    ['MY','<circle cx="12" cy="8.5" r="4" fill="none" stroke="CUR" stroke-width="2"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" fill="none" stroke="CUR" stroke-width="2" stroke-linecap="round"/>']];
+  $('#tabbar').innerHTML = tabs.map(([l, p]) => p === null
+    ? '<button class="tab on" data-act="home"><span class="mark" style="width:28px;height:28px;border-radius:9px">' + MARK.replace(/14/g, '18') + '</span><span>' + l + '</span></button>'
+    : '<button class="tab" data-toast="프로토타입에서는 식비게이션 탭만 동작해요"><svg width="22" height="22" viewBox="0 0 24 24">' + p.replace(/CUR/g, '#4A4F57') + '</svg><span>' + l + '</span></button>').join('');
+}
+function renderBudget() {
+  const r = remain(), sp = spent(), dl = daysLeft();
+  const over = st.budget !== null && r < 0;
+  const days = {};
+  st.tx.forEach(t => { (days[t.d] = days[t.d] || []).push(t); });
+  let bal = st.budget || 0;
+  const balMap = new Map();
+  st.tx.slice().reverse().forEach(t => { bal += t.v; balMap.set(t, bal); });
+  const order = Object.keys(days).map(Number).sort((a, b) => b - a);
+  const hero = st.budget === null
+    ? '<div class="card setup"><div class="k" style="justify-content:center;font-size:13px;color:var(--sub);font-weight:600">' + md(dayDate(0)) + ' – ' + md(dayDate(6)) + '</div><div class="big">이번 주 식비 예산을 정해 주세요</div><p>한 주 동안 장보기에 쓸 금액을 직접 입력하면, 남은 금액과 하루에 쓸 수 있는 돈을 계산해 드려요.</p><button class="btn acc" id="setBudget">예산 정하기</button></div>'
+    : '<div class="card hero"><div class="k">이번 주 식비 예산 <span class="pill">직접 입력</span><span style="margin-left:auto;font-size:12px">' + md(dayDate(0)) + ' – ' + md(dayDate(6)) + '</span></div>' +
+      '<div class="big num' + (over ? ' over' : '') + '">' + (over ? won(-r) + ' 초과' : won(r)) + '</div>' +
+      '<div class="of num">' + won(st.budget) + ' 중 ' + won(sp) + ' 사용</div>' +
+      '<div class="bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, sp / st.budget * 100) + '%"></i></div>' +
+      (over ? '<div class="info over"><span>이번 주 예산을 넘었어요</span><span><b class="num">' + won(-r) + '</b> 초과</span></div>'
+            : '<div class="info"><span>일요일까지 ' + dl + '일</span><span>하루 약 <b class="num">' + won(Math.floor(r / dl / 10) * 10) + '</b> 쓸 수 있어요</span></div>') + '</div>' +
+      '<div class="row2"><button class="pillbtn" id="editBudget">예산 수정</button></div>';
+  $('#bscroll').innerHTML =
+    '<div class="hdr"><button id="closeBudgetX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#1D2228" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="t"><span class="mark">' + MARK + '</span>식재료 예산 통장</div><button id="gear" aria-label="설정"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#1D2228" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#1D2228" stroke-width="2" stroke-linecap="round"/></svg></button></div>' +
+    hero +
+    '<div class="card stock" style="margin-top:10px"><div class="tt">집에 남은 재료<span>예시 · 누르면 짝꿍 재료 추천</span></div><div class="sgrid">' +
+    st.home.map(h => '<button class="schip" data-pairof="' + h.k + '">' + h.k + ' <small>' + h.a + '</small><em class="' + (h.d <= 2 ? 'hot' : '') + '">D-' + h.d + '</em></button>').join('') + '</div></div>' +
+    '<div class="waste"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8z" fill="none" stroke="#029E48" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 7h17M9 7V4.5h6V7" fill="none" stroke="#029E48" stroke-width="2" stroke-linecap="round"/></svg></div>' +
+    '<div><div class="a">이번 주 버린 식재료 0건</div><div class="b">버린 재료가 생기면 다음 장보기 땐 <b>소포장 상품</b>을 먼저 보여 드려요</div></div></div>' +
+    '<div class="card list">' + (order.length ? order.map(d => '<div class="day">' + md(dayDate(d)) + ' (' + WD[d] + ')' + (d === dow ? ' · 오늘' : '') + '</div>' +
+      days[d].map(t => '<div class="tx' + (t.isNew ? ' new' : '') + '"><div><div class="m">' + esc(t.m) + (t.tag ? '<span class="tag2">' + esc(t.tag) + '</span>' : '') + '</div><div class="s">' + esc(t.s) + '</div></div><div class="r"><div class="v num">' + won(t.v) + '</div>' + (st.budget !== null ? '<div class="bal num">' + won(balMap.get(t)) + '</div>' : '') + '</div></div>').join('')).join('')
+      : '<div class="empty2">아직 담은 재료가 없어요.<br>지도에서 재료를 검색해 담아 보세요.</div>') + '</div>' +
+    '<p class="foot" style="margin-bottom:10px">예산과 담은 내역은 이 휴대폰에만 저장돼요 · 가격은 제휴 가정 예시</p>';
+  $('#fillBtn').textContent = st.budget === null ? '예산 정하기' : '예산 수정';
+  st.tx.forEach(t => { t.isNew = false; });
+}
+function render() {
+  const app = $('#app');
+  app.classList.toggle('res', st.mode !== 'home');
+  app.classList.toggle('up', st.up);
+  const q = $('#searchOpen');
+  if (st.mode === 'res') { q.className = 'q'; q.innerHTML = esc(st.q) + '<small>· 1인분 최저가</small>'; }
+  else if (st.mode === 'kit') { q.className = 'q'; q.innerHTML = '짝꿍 키트<small>· 마감 임박</small>'; }
+  else { q.className = 'q ph'; q.textContent = '재료 검색 · 예: 두부, 대파'; }
+  $('#searchClear').hidden = st.mode === 'home';
+  $('#grab').setAttribute('aria-label', st.up ? '목록 접기' : '목록 펼치기');
+  renderChips(); renderPins(); renderSheet(); renderWidget(); renderBudget();
+  save();
+}
+
+/* ---- 동작 ---- */
+let tt;
+function toast(msg, actLabel, act) {
+  $('#toastMsg').textContent = msg;
+  const b = $('#toastAct');
+  b.hidden = !actLabel;
+  if (actLabel) { b.textContent = actLabel; b.onclick = () => { act(); hideToast(); }; }
+  $('#toast').classList.add('show');
+  clearTimeout(tt); tt = setTimeout(hideToast, 3200);
+}
+function hideToast() { $('#toast').classList.remove('show'); }
+function openBudget() {
+  closeSearch();
+  $('#budgetPane').classList.add('open'); $('#budgetPane').setAttribute('aria-hidden', 'false');
+  $('#dim').classList.add('on'); $('#bscroll').scrollTop = 0;
+}
+function closeBudget() {
+  $('#budgetPane').classList.remove('open'); $('#budgetPane').setAttribute('aria-hidden', 'true');
+  $('#dim').classList.remove('on');
+}
+const budgetOpen = () => $('#budgetPane').classList.contains('open');
+function needBudget() {
+  if (st.budget !== null) return false;
+  modal('budget', '먼저 이번 주 식비 예산을 정해 주세요');
+  return true;
+}
+/* 내 위치: 학교 반경 3km 안이면 실제 위치를 쓰고, 멀면 학교를 기준으로 보여 줌 */
+function setMe(lat, lng) {
+  ME.lat = lat; ME.lng = lng;
+  if (meMarker) meMarker.setPosition(new naver.maps.LatLng(lat, lng));
+}
+function locate(first) {
+  const toSchool = msg => {
+    setMe(SCHOOL.lat, SCHOOL.lng);
+    if (map) map.morph(new naver.maps.LatLng(ME.lat, ME.lng), 17);
+    render(); if (msg) toast(msg);
+  };
+  if (!navigator.geolocation) { if (!first) toSchool('위치를 알 수 없어 학교를 기준으로 보여 드려요'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const here = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    if (distM(here, SCHOOL) > 3000) { toSchool('지금 위치가 학교에서 멀어서 학교 주변 매장을 보여 드려요'); return; }
+    setMe(here.lat, here.lng);
+    if (map && st.mode === 'home') map.morph(new naver.maps.LatLng(ME.lat, ME.lng), 17);
+    render();
+    if (!first) toast('내 위치로 이동했어요');
+  }, () => { if (!first) toSchool('위치 권한이 없어 학교를 기준으로 보여 드려요'); }, {enableHighAccuracy: true, timeout: 8000, maximumAge: 60000});
+}
+/* 주소 → 좌표 (네이버 Geocoding) */
+function geocodeStores() {
+  if (!(naver.maps.Service && naver.maps.Service.geocode)) return;
+  Object.keys(S).forEach(id => {
+    naver.maps.Service.geocode({query: S[id].addr}, (status, res) => {
+      if (status !== naver.maps.Service.Status.OK) return;
+      const a = res && res.v2 && res.v2.addresses && res.v2.addresses[0];
+      if (!a) return;
+      S[id].lat = +a.y; S[id].lng = +a.x; S[id].geo = true;
+      pinSig = ''; render();
+    });
+  });
+}
+function openResults(q, opts) {
+  st.mode = 'res'; st.q = q; st.view = 'list'; st.store = null; st.opt = 0; st.up = !!(opts && opts.up);
+  render(); $('#sc').scrollTop = 0;
+  if (opts && opts.pairs) setTimeout(() => { const el = $('#pairSec'); if (el) $('#sc').scrollTo({top:el.offsetTop - 8, behavior:'smooth'}); }, 420);
+}
+function goHome() { st.mode = 'home'; st.q = null; st.view = 'list'; st.store = null; st.up = false; render(); }
+function addTx(m, s, v, tag) {
+  st.tx.unshift({d:dow, m, s, v:-v, tag, isNew:true});
+}
+function addStock(k, a) {
+  const h = atHome(k);
+  if (h) { h.a = a; h.d = 5; } else st.home.push({k, a, d:5});
+}
+function resolve(text) {
+  const t = text.trim().replace(/\s+/g, ' ');
+  if (!t) return null;
+  if (ALIAS[t]) return ALIAS[t];
+  return INGS.find(k => k === t) || INGS.find(k => k.includes(t) || t.includes(k)) || null;
+}
+function openSearch() {
+  $('#sov').hidden = false; const i = $('#sinput'); i.value = st.mode === 'res' ? st.q : ''; renderSug(i.value);
+  setTimeout(() => i.focus(), 30);
+}
+function closeSearch() { $('#sov').hidden = true; $('#sinput').blur(); }
+function sugRow(k, t) {
+  const p = bestAt(k);
+  const h = atHome(k);
+  const name = t ? esc(k).replace(esc(t), '<mark>' + esc(t) + '</mark>') : esc(k);
+  return '<button class="sug" data-q="' + k + '"><span class="pico">' + k.slice(0, 2) + '</span><span><span class="a" style="display:block">' + name + '</span><span class="b">1인분 최저 ' + won(p.price) + ' · ' + esc(S[p.s].n) + '</span></span>' + (h ? '<span class="hm">집에 있어요</span>' : '<span></span>') + '</button>';
+}
+function renderSug(text) {
+  const t = text.trim();
+  const b = $('#sbody');
+  if (!t) {
+    b.innerHTML = '<div class="sh3">최근 검색</div><div class="recent"><button data-q="대파">대파</button><button data-q="계란">계란</button><button data-q="콩나물">콩나물</button></div>' +
+      '<div class="sh3">혼자 사는 사람이 많이 찾는 재료</div>' + INGS.map(k => sugRow(k)).join('') +
+      '<p class="foot">프로토타입에는 재료 7가지의 예시 가격이 들어 있어요</p>';
+    return;
+  }
+  const hits = INGS.filter(k => k.includes(t) || t.includes(k) || ALIAS[t] === k);
+  b.innerHTML = hits.length ? hits.map(k => sugRow(k, t)).join('')
+    : '<div class="empty"><b>‘' + esc(t) + '’ 가격 정보는 아직 없어요</b>프로토타입에는 ' + INGS.join(', ') + '만 있어요.</div>';
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, [data-s]');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.toast) { toast(d.toast); return; }
+  if (el.id === 'searchOpen') { openSearch(); return; }
+  if (el.id === 'searchClear') { goHome(); return; }
+  if (el.id === 'sovBack') { closeSearch(); return; }
+  if (el.id === 'wcard') { if (st.budget === null) modal('budget'); else openBudget(); return; }
+  if (el.id === 'closeBudget' || el.id === 'closeBudgetX') { closeBudget(); return; }
+  if (el.id === 'setBudget' || el.id === 'setBudget2') { modal('budget'); return; }
+  if (d.bsave) { saveBudget(); return; }
+  if (el.id === 'realSw') { st.real = !st.real; render(); return; }
+  if (d.act === 'home') { closeSearch(); closeBudget(); goHome(); return; }
+  if (d.act === 'kit') { st.mode = 'kit'; st.q = null; st.view = 'list'; st.up = false; render(); return; }
+  if (d.q) { closeSearch(); openResults(d.q); return; }
+  if (d.pairof) { closeBudget(); setTimeout(() => openResults(d.pairof, {up:true, pairs:true}), 250); return; }
+  if (el.classList.contains('pin')) { if (!map) pinClick(d.s); return; }
+  if (el.id === 'locBtn') { locate(false); return; }
+  if (d.open) { st.view = 'store'; st.store = d.open; st.opt = 0; render(); $('#sc').scrollTop = 0; return; }
+  if (d.back) { st.view = 'list'; st.store = null; render(); return; }
+  if (d.opt !== undefined) { st.opt = +d.opt; render(); return; }
+  if (el.id === 'buyBtn') {
+    if (needBudget()) return;
+    const opts = P[st.q].filter(p => p.s === st.store).sort((a, b) => key(a) - key(b));
+    const p = opts[Math.min(st.opt, opts.length - 1)];
+    addTx(S[p.s].n, p.n + ' ' + p.size + p.u, p.price, '지도에서 담음');
+    addStock(st.q, p.n.replace(st.q, '').trim() || p.size + p.u);
+    render();
+    toast('예산 통장에 담았어요 · 남은 예산 ' + won(remain()), '통장 보기', openBudget);
+    return;
+  }
+  if (d.add) {
+    if (needBudget()) return;
+    const [k, s, n] = d.add.split('|');
+    const p = P[k].find(x => x.s === s && x.n === n);
+    st.added[d.add] = true;
+    addTx(S[s].n, p.n + ' ' + p.size + p.u, p.price, '짝꿍 재료');
+    addStock(k, p.size + p.u);
+    render();
+    toast(k + '를 담았어요 · 남은 예산 ' + won(remain()), '통장 보기', openBudget);
+    return;
+  }
+  if (d.kit) {
+    const k = st.kits.find(x => x.id === d.kit);
+    if (k.done) { toast('이미 예약한 키트예요 · ' + k.until + '까지 ' + S[k.s].n + '에서 픽업'); return; }
+    if (needBudget()) return;
+    k.done = true; k.left = Math.max(0, k.left - 1);
+    addTx(S[k.s].n, k.n, k.price, '짝꿍 키트 예약');
+    render();
+    toast(k.n + ' 예약 · 오늘 ' + k.until + '까지 픽업', '통장 보기', openBudget);
+    return;
+  }
+  if (el.id === 'gear') { modal('reset'); return; }
+  if (el.id === 'editBudget') { modal('budget'); return; }
+  if (el.id === 'fillBtn') { modal('budget'); return; }
+  if (d.preset) { $('#binput').value = (+d.preset).toLocaleString('ko-KR'); $('#berr').textContent = ''; return; }
+  if (d.m === 'close') { closeModal(); return; }
+  if (d.m === 'reset') { st = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} closeModal(); closeBudget(); goHome(); toast('처음 상태로 돌아갔어요'); return; }
+});
+function modal(kind, lead) {
+  const b = $('#mbox');
+  if (kind === 'budget') {
+    b.innerHTML = '<h3>이번 주 식비 예산</h3><p>' + (lead ? '<b style="color:var(--accent-d)">' + lead + '</b><br>' : '') + '한 주 동안 장보기에 쓸 금액을 직접 입력해요.</p>' +
+      '<form id="bform" class="binput"><input id="binput" inputmode="numeric" autocomplete="off" placeholder="예: 30,000" value="' + (st.budget ? st.budget.toLocaleString('ko-KR') : '') + '" aria-label="이번 주 식비 예산(원)"><span>원</span></form>' +
+      '<div class="berr" id="berr"></div>' +
+      '<div class="presets">' + [20000, 30000, 40000, 50000].map(v => '<button type="button" data-preset="' + v + '">' + (v / 10000) + '만 원</button>').join('') + '</div>' +
+      '<div class="mrow"><button class="btn line" data-m="close">취소</button><button class="btn acc" data-bsave="1">저장</button></div>';
+    $('#modal').hidden = false;
+    const i = $('#binput');
+    i.addEventListener('input', () => { const n = i.value.replace(/[^0-9]/g, ''); i.value = n ? (+n).toLocaleString('ko-KR') : ''; $('#berr').textContent = ''; });
+    $('#bform').addEventListener('submit', e => { e.preventDefault(); saveBudget(); });
+    setTimeout(() => i.focus(), 50);
+    return;
+  }
+  b.innerHTML = '<h3>데모 처음으로</h3><p>예산, 담은 재료, 예약한 키트를 모두 지워요. 사용성 테스트를 다시 시작할 때 쓰세요.</p><div class="mrow"><button class="btn line" data-m="close">취소</button><button class="btn acc" data-m="reset">처음으로</button></div>';
+  $('#modal').hidden = false;
+}
+function saveBudget() {
+  const v = +($('#binput').value || '').replace(/[^0-9]/g, '');
+  if (!v || v < 1000) { $('#berr').textContent = '1,000원 이상으로 입력해 주세요'; return; }
+  if (v > 1000000) { $('#berr').textContent = '100만 원 이하로 입력해 주세요'; return; }
+  const first = st.budget === null;
+  st.budget = v; closeModal(); render();
+  toast('이번 주 예산을 ' + won(v) + '으로 정했어요', first ? '통장 보기' : null, first ? openBudget : null);
+}
+function closeModal() { $('#modal').hidden = true; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('#sform').addEventListener('submit', e => {
+  e.preventDefault();
+  const k = resolve($('#sinput').value);
+  if (k) { closeSearch(); openResults(k); } else renderSug($('#sinput').value);
+});
+$('#sinput').addEventListener('input', e => renderSug(e.target.value));
+
+/* 시트 끌기: 위로 펼치기, 아래로 접기 */
+let gy = null;
+const grab = $('#grab');
+grab.addEventListener('pointerdown', e => { gy = e.clientY; grab.setPointerCapture(e.pointerId); });
+grab.addEventListener('pointerup', e => {
+  if (gy === null) return;
+  const dy = e.clientY - gy; gy = null;
+  if (Math.abs(dy) < 6) st.up = !st.up;
+  else if (dy < 0) st.up = true;
+  else if (st.up) st.up = false;
+  else { goHome(); return; }
+  render();
+});
+
+/* 예산 통장: 아래에서 올라오는 화면, 손잡이를 아래로 끌거나 바깥을 누르면 닫힘 */
+$('#dim').addEventListener('click', closeBudget);
+let by = null;
+const bgrab = $('#bgrab');
+bgrab.addEventListener('pointerdown', e => { by = e.clientY; bgrab.setPointerCapture(e.pointerId); });
+bgrab.addEventListener('pointerup', e => { if (by === null) return; const dy = e.clientY - by; by = null; if (dy > 40 || Math.abs(dy) < 6) closeBudget(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (!$('#sov').hidden) closeSearch(); else if (budgetOpen()) closeBudget(); }
+});
+
+function fit() {
+  const W = innerWidth, H = innerHeight;
+  const phone = W < 560;
+  document.body.classList.toggle('phone', phone);
+  const w = phone ? W : 390, h = phone ? H : Math.min(844, H - 70);
+  const r = document.documentElement.style;
+  r.setProperty('--w', w); r.setProperty('--h', Math.round(h));
+  if (map) map.setSize(new naver.maps.Size(w, Math.round(h)));
+}
+const ro = new ResizeObserver(fit);
+ro.observe(document.documentElement);
+fit(); renderTabs(); initMap(); render(); locate(true);
+}
+</script>
+</body>
+</html>
