@@ -67,3 +67,6 @@ body.phone{background:#fff}
 .route{top:var(--top);right:14px;width:50px;height:50px;border-radius:12px;background:var(--kmap-blue);box-shadow:0 1px 6px rgba(52,120,246,.35)}
 .chip{border-radius:18px;box-shadow:0 1px 4px rgba(0,0,0,.14)}
 .fab{border-radius:12px}
+.h-svc{animation-name:hpulseK}
+@keyframes hpulseK{0%,100%{box-shadow:0 1px 4px rgba(0,0,0,.14)}50%{box-shadow:0 0 0 6px rgba(254,229,0,.45),0 1px 4px rgba(0,0,0,.14)}}
+.h-short i,.h-loc,.h-fabs .hfab{border-radius:14px}

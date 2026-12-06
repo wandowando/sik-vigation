@@ -18,7 +18,7 @@ body.phone .cap{display:none}
 body.phone #stage{justify-content:flex-start}
 
 #app{--accent:#03C75A;--accent-d:#029E48;--accent-soft:#E8F9EF;--ink:#1D2228;--sub:#6B717A;--mute:#A3A8AF;--line:#ECEDEF;--navy:#2E3854;--good:#10A866;--good-soft:#E7F7EF;--warn:#E5484D;--warn-soft:#FDEEEE;--blue:#2F7BEA;--bg:#F6F7F9;
---top:54px;--bot:24px;position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;color:var(--ink);color-scheme:light;overflow:hidden;letter-spacing:-0.2px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+--top0:54px;--hb:0px;--top:calc(var(--top0) + var(--hb));--bot:24px;position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;color:var(--ink);color-scheme:light;overflow:hidden;letter-spacing:-0.2px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 :where(#app *){box-sizing:border-box;margin:0;padding:0}
 :where(#app) input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 :where(#app button){font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;letter-spacing:inherit}
@@ -58,7 +58,7 @@ body.phone .home-ind{display:none}
 .pin.sel .b{transform:scale(1.12);outline:3px solid rgba(3,199,90,.3)}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-80%)}to{opacity:1;transform:translate(-50%,-100%)}}
 
-body.phone #app{--top:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(safe-area-inset-bottom,0px) + 14px)}
+body.phone #app{--top0:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(safe-area-inset-bottom,0px) + 14px)}
 .search{position:absolute;top:var(--top);left:14px;right:76px;height:50px;background:#fff;border-radius:25px;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:20}
 .search .q{font-size:16.5px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .search .q small{font-size:13px;color:var(--sub);font-weight:500;margin-left:4px}
@@ -360,3 +360,48 @@ body.phone #app{--top:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(s
 .legend span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.92);border-radius:10px;padding:2px 8px 2px 4px;font-size:11px;font-weight:700;color:var(--sub);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .legend i{width:10px;height:10px;border-radius:5px;display:inline-block}
 #app.res .legend{display:none}
+
+/* ── 입점 콘셉트 홈 (지도 앱 첫 화면 구성만 따른 시안) ── */
+.host{position:absolute;inset:0;z-index:40;pointer-events:none;transition:opacity .28s,visibility .28s}
+.host>*{pointer-events:auto}
+#app:not(.host-on) .host{opacity:0;visibility:hidden}
+#app.host-on #searchBar,#app.host-on #mapPane>.route,#app.host-on #chips,#app.host-on #locBtn,#app.host-on .legend,#app.host-on #widget,#app.host-on #sheet,#app.host-on .demo,#app.host-on #rescan,#app.host-on .pin,#app.host-on .spin,#app.host-on .mpin{visibility:hidden !important;opacity:0}
+#searchBar,#mapPane>.route,#chips,#locBtn,.legend,#widget,.demo{transition:opacity .3s .1s}
+.h-chips{padding-right:14px}
+.chip svg{flex:none}
+.newb{font-style:normal;font-size:9.5px;font-weight:900;color:#fff;background:#FF4D4F;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;margin-left:2px;line-height:1}
+.h-svc{animation:hpulse 2.2s ease-in-out 1s 3}
+@keyframes hpulse{0%,100%{box-shadow:0 1px 6px rgba(0,0,0,.12)}50%{box-shadow:0 0 0 6px rgba(3,199,90,.22),0 1px 6px rgba(0,0,0,.12)}}
+.hfab{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.14);display:grid !important;place-items:center}
+.h-fabs{position:absolute;right:12px;top:calc(var(--top) + 116px);display:flex;flex-direction:column;gap:10px}
+.h-loc{position:absolute;right:12px;bottom:calc(var(--bot) + 300px)}
+.h-tag{position:absolute;left:14px;bottom:calc(var(--bot) + 306px);font-size:11px;font-weight:700;color:var(--sub);background:rgba(255,255,255,.92);border-radius:10px;padding:3px 9px;box-shadow:0 1px 4px rgba(0,0,0,.1);pointer-events:none}
+.h-sheet{position:absolute;left:0;right:0;bottom:0;height:calc(var(--bot) + 286px);background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.1);padding:0 16px}
+.h-grab{height:22px;display:grid;place-items:center}.h-grab i{width:38px;height:4px;border-radius:2px;background:#D5D9DE}
+.h-short{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.h-short button{display:flex !important;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:#3A3F46;text-align:center !important}
+.h-short i{position:relative;width:54px;height:54px;border-radius:17px;background:#F3F5F7;display:grid;place-items:center}
+.h-short .newb{position:absolute;top:-3px;right:-3px;margin:0}
+.h-svc2{font-weight:800 !important;color:var(--ink) !important}
+.h-svc2 i{background:var(--accent-soft)}
+.h-where{font-size:18px;font-weight:800;margin:14px 2px 10px;letter-spacing:-.4px}
+.h-promo{width:100%;display:flex !important;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px !important}
+.h-promo span{flex:1;display:flex;flex-direction:column;gap:3px}
+.h-promo b{font-size:14.5px;font-weight:800}.h-promo small{font-size:12px;color:var(--sub)}
+.h-promo em{font-style:normal;font-size:13px;font-weight:800;color:var(--accent-d);white-space:nowrap}
+.h-tabs{position:absolute;left:12px;right:12px;bottom:calc(var(--bot) - 6px);height:62px;border-radius:31px;background:rgba(255,255,255,.97);box-shadow:0 4px 18px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(5,1fr);padding:0 6px}
+.h-tabs button{display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;color:#4A5058;text-align:center !important}
+.h-tabs button.on{color:var(--blue)}
+
+/* ── 식비게이션 미니 서비스 헤더 ── */
+.svcbar{position:absolute;left:0;right:0;top:0;height:calc(var(--top0) + 44px);padding:calc(var(--top0) - 6px) 14px 0 4px;background:#fff;z-index:50;display:flex;align-items:center;gap:8px;box-shadow:0 1px 0 var(--line),0 2px 8px rgba(0,0,0,.06);transform:translateY(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#app.svc{--hb:52px}
+#app.svc .svcbar{transform:none}
+.svc-back{width:40px;height:40px;display:grid !important;place-items:center}
+.svc-t{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}
+.svc-t b{font-size:16.5px;font-weight:800;letter-spacing:-.4px}
+.svc-t small{font-size:11.5px;color:var(--sub);font-weight:600}
+.svc-tag{font-size:10.5px;font-weight:800;color:var(--sub);border:1px solid var(--line);border-radius:9px;padding:2px 7px;white-space:nowrap}
+#app.svc .sov{padding-top:calc(var(--top0) - 4px)}
+#app.svc #budgetPane{top:calc(var(--top0) - 10px)}
+#app.svc .onb{padding-top:calc(var(--top0) - 8px)}

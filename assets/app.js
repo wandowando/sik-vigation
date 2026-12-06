@@ -648,6 +648,22 @@ function nextOnb() {
 }
 onbTrack.addEventListener('scroll', syncOnb, {passive: true});
 
+/* 입점 콘셉트 홈 ↔ 식비게이션 미니 서비스 */
+const appEl = $('#app');
+$('#hostTag').textContent = '입점 콘셉트 시안 · 실제 ' + (MK.name === 'kakao' ? '카카오맵' : '네이버 지도') + ' 화면 아님';
+function enterSvc(quiet) {
+  appEl.classList.remove('host-on'); appEl.classList.add('svc');
+  let seen = false;
+  try { seen = !!localStorage.getItem(ONB); } catch (e) {}
+  if (!seen && !quiet) setTimeout(openOnb, 280);
+}
+function exitSvc() {
+  closeModal(); closeBudget(); $('#sov').hidden = true; $('#onb').hidden = true; goHome();
+  appEl.classList.remove('svc'); appEl.classList.add('host-on');
+}
+['#hostSvc', '#hostSvc2', '#hostSvc3'].forEach(s => $(s).addEventListener('click', e => { e.stopPropagation(); enterSvc(); }));
+$('#svcBack').addEventListener('click', e => { e.stopPropagation(); exitSvc(); });
+
 /* 화면 크기 */
 function fit() {
   const W = innerWidth, H = innerHeight;
@@ -680,8 +696,6 @@ MK.load(ok => {
   else if (!ok) { S = {}; render(); }
   render();
   locate(true);
-  let seen = false;
-  try { seen = !!localStorage.getItem(ONB); } catch (e) {}
-  if (!seen) openOnb();
+  if (/[?&]svc\b/.test(location.search)) enterSvc();
 });
 }
