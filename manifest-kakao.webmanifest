@@ -1,20 +1,20 @@
 {
-  "name": "식비게이션",
+  "name": "식비게이션 · 카카오맵",
   "short_name": "식비게이션",
   "start_url": "kakao.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F2EE",
-  "theme_color": "#F3F2EE",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FEE500",
   "lang": "ko",
   "icons": [
     {
-      "src": "assets/icon-192.png",
+      "src": "assets/icon-k-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "assets/icon-512.png",
+      "src": "assets/icon-k-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

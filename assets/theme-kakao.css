@@ -1,0 +1,65 @@
+/* 카카오맵 버전 테마 — kakao.html 에서만 불러온다.
+   COLOUR 카카오 키컬러: 옐로 #FEE500 (면·강조), 블랙 #191919 (글자·아이콘), 브라운 #3C1E1E (보조)
+          노란 면 위 글자는 항상 #191919 — 흰 글자를 올리지 않는다 (대비 확보)
+   TYPE   카카오 작은글씨(Kakao Small Sans) 본문 · 카카오 큰글씨(Kakao Big Sans) 제목·가격
+          SIL Open Font License 1.1 — assets/fonts/OFL-*.txt, 원본 github.com/kakao/kakao-font
+          화면에 쓰는 글자(KS X 1001 한글 2,350자 + 영문·기호)만 남긴 서브셋 WOFF */
+
+@font-face{font-family:"Kakao Small Sans";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/KakaoSmallSans-Regular.woff) format("woff")}
+@font-face{font-family:"Kakao Small Sans";font-weight:700 900;font-style:normal;font-display:swap;src:url(fonts/KakaoSmallSans-Bold.woff) format("woff")}
+@font-face{font-family:"Kakao Big Sans";font-weight:400 900;font-style:normal;font-display:swap;src:url(fonts/KakaoBigSans-ExtraBold.woff) format("woff")}
+
+body{font-family:"Kakao Small Sans","Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body.phone{background:#fff}
+
+#app{--accent:#FEE500;--accent-d:#191919;--accent-soft:#FFF8CC;--accent-line:#E8CF00;--on-accent:#191919;--ink:#191919;--navy:#3C1E1E;--brown:#3C1E1E;--hl:#FEE500;letter-spacing:-0.4px}
+:where(#app button):focus-visible{outline:3px solid #191919;outline-offset:2px}
+
+/* 제목·가격·숫자 = 카카오 큰글씨 */
+.sh h2,.mbox h3,.onb-s h3,.hero .big,.setup .big,.pin .p,.wpill b,.dish .dn,.row .pr,.price,.big{font-family:"Kakao Big Sans","Kakao Small Sans","Pretendard Variable",sans-serif;letter-spacing:-0.6px}
+.pin .p.nm{font-family:"Kakao Small Sans","Pretendard Variable",sans-serif;letter-spacing:-0.3px}
+
+/* 노란 면 + 검은 글자 */
+.pin.best .b{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 10px rgba(25,25,25,.28)}
+.pin.best .tag{background:#191919;color:#FEE500}
+.pin.sel .b{outline:3px solid rgba(25,25,25,.35)}
+.mpin.best{background:var(--accent);color:var(--on-accent)}
+.lbl{background:var(--accent);color:var(--on-accent)}
+.btn.acc{background:var(--accent);color:var(--on-accent) !important}
+.btn.navy{background:#191919;color:#FEE500 !important}
+.wc-go.cta,.wcard .setline b{background:var(--accent);color:var(--on-accent)}
+.chip.brand{background:var(--accent);border:0;color:var(--on-accent);font-weight:800}
+.chip.on{background:#191919;color:#fff}
+.chip.on .pc,.toast button{color:#FEE500 !important}
+
+/* 로고 마크: 노란 칩 위 검은 핀 */
+.mark{background:var(--accent)}
+.mark svg path{fill:#191919}
+.mark svg circle{fill:#FEE500}
+
+/* 노란 면이 흰 배경에서 묻히지 않도록 진한 노랑 테두리 */
+.binput,.kit,.opt.on,.dish.ready,.presets button.on{border-color:var(--accent-line) !important}
+.kit,.opt.on,.dish.ready{background:linear-gradient(180deg,#FFFBE0,#fff)}
+.pair.home{border-color:var(--accent-line);background:#FFFDF0}
+.waste{border-color:var(--accent-line)}
+.editlink,.dym .o button{border-color:var(--accent-line) !important}
+
+/* 강조 글자는 형광펜처럼 — 노란 글자는 흰 바탕에서 읽히지 않으므로 */
+.banner b,.hero .info b,.waste .b b,.dym .t b,.sug .a mark,.budget .ar{color:#191919;background:linear-gradient(transparent 58%,var(--hl) 58%)}
+.tab.on,.presets button.on,.ing.home{background:var(--accent-soft);color:#191919}
+.onb-step{display:inline-block;background:var(--accent);color:#191919;border-radius:10px;padding:3px 10px}
+.tabs button.on{background:#fff;color:#191919}
+.tabs button small{color:#191919;background:var(--accent);border-radius:8px;padding:1px 6px}
+
+/* 아이콘 선·면 색 (마크업 안의 초록 속성값 덮어쓰기) */
+#app svg [fill="#1EC86B"],#app svg [fill="#03C75A"]{fill:#FEE500}
+#app svg [stroke="#029E48"]{stroke:#191919}
+#app svg [stroke="#1D2228"]{stroke:#191919}
+
+/* 매장 종류 색: 마트·슈퍼는 카카오 브라운 */
+.spin.t-mart,.spin.t-super{background:#3C1E1E}
+
+/* 길찾기 버튼: 노란 원 + 검은 화살표 */
+.route{background:var(--accent);box-shadow:0 2px 10px rgba(25,25,25,.22)}
+.route svg [stroke="#fff"]{stroke:#191919}
+.route svg [fill="#fff"]{fill:#191919}
