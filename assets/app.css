@@ -111,8 +111,6 @@ body.phone #app{--top0:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(
 #app.res .tabbar{transform:translateY(140px)}
 
 .sheet{position:absolute;left:0;right:0;bottom:0;top:calc(var(--h,844)*1px);background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.12);z-index:30;display:flex;flex-direction:column;transition:top .38s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
-#app.res .sheet{top:calc(var(--h,844)*1px - 390px)}
-#app.res.up .sheet{top:calc(var(--top) + 106px)}
 .grab{height:26px;flex:none;display:grid;place-items:center;cursor:grab;touch-action:none}
 .grab i{width:40px;height:5px;border-radius:3px;background:#D9DCE0}
 .sc{flex:1;overflow-y:auto;padding:0 18px calc(28px + var(--bot));overscroll-behavior:contain}
@@ -405,3 +403,8 @@ body.phone #app{--top0:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(
 #app.svc .sov{padding-top:calc(var(--top0) - 4px)}
 #app.svc #budgetPane{top:calc(var(--top0) - 10px)}
 #app.svc .onb{padding-top:calc(var(--top0) - 8px)}
+
+/* 결과 시트 3단계 끌기 */
+.sheet.drag{transition:none}
+.sheet .sh{touch-action:none;cursor:grab}
+.grab{height:30px}

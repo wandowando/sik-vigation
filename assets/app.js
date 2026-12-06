@@ -77,7 +77,7 @@ const daysLeft = () => 7 - dow;
 /* ---------- 상태 ---------- */
 function fresh() {
   return {
-    mode: 'home', q: null, tab: 'price', view: 'list', store: null, opt: 0, real: true, up: false, from: null, more: false,
+    mode: 'home', q: null, tab: 'price', view: 'list', store: null, opt: 0, real: true, snap: 'mid', from: null, more: false,
     budget: null, tx: [], recent: [], cat: CATS[0],
     home: [{k: '대파', a: '반 단', d: 3}, {k: '계란', a: '3개', d: 6}, {k: '양파', a: '1개', d: 2}],
     kits: D.KITS.map(k => ({...k, done: false, s: null})),
@@ -167,12 +167,12 @@ function drawMarkers() {
     viewSig = vs;
     if (st.mode === 'home') return;
     const pts = pinList.map(([s]) => S[s]).concat([ME]);
-    if (pts.length > 1) MK.fit(pts, {top: 190, right: 50, bottom: 420, left: 50});
+    if (pts.length > 1) MK.fit(pts, {top: 190, right: 50, bottom: appH() - snapTop('mid') + 30, left: 50});
   }
 }
 function pinClick(s) {
   if (st.mode === 'home') { toast(S[s].n + ' · 재료를 검색하면 1인분 가격이 보여요', '검색', openSearch); return; }
-  if (st.mode === 'kit' || st.tab === 'pair') { st.up = true; render(); return; }
+  if (st.mode === 'kit' || st.tab === 'pair') { if (st.snap === 'peek') st.snap = 'mid'; render(); return; }
   st.view = 'store'; st.store = s; st.opt = 0; render(); $('#sc').scrollTop = 0;
 }
 function renderPins() {
@@ -327,14 +327,14 @@ function renderBudget() {
 function render() {
   const app = $('#app');
   app.classList.toggle('res', st.mode !== 'home');
-  app.classList.toggle('up', st.up);
+  app.classList.toggle('up', st.snap === 'full');
   const q = $('#searchOpen');
   if (st.mode === 'res') { q.className = 'q'; q.innerHTML = esc(st.q) + '<small>· ' + (st.tab === 'pair' ? '짝꿍 요리' : '1인분 최저가') + '</small>'; }
   else if (st.mode === 'kit') { q.className = 'q'; q.innerHTML = '짝꿍 키트<small>· 마감 임박</small>'; }
   else { q.className = 'q ph'; q.textContent = '먹고 싶은 재료를 검색해 보세요'; }
   $('#searchClear').hidden = st.mode === 'home';
-  $('#grab').setAttribute('aria-label', st.up ? '목록 접기' : '목록 펼치기');
-  renderChips(); renderPins(); renderSheet(); renderWidget(); renderBudget();
+  $('#grab').setAttribute('aria-label', st.snap === 'full' ? '목록 접기' : '목록 펼치기');
+  placeSheet(); renderChips(); renderPins(); renderSheet(); renderWidget(); renderBudget();
   save();
 }
 
@@ -431,13 +431,13 @@ function needBudget() {
 }
 function openResults(q, o) {
   o = o || {};
-  st.mode = 'res'; st.q = q; st.view = 'list'; st.store = null; st.opt = 0; st.up = !!o.up;
+  st.mode = 'res'; st.q = q; st.view = 'list'; st.store = null; st.opt = 0; st.snap = o.up ? 'full' : 'mid';
   st.tab = o.tab || 'price'; st.from = o.from || null; st.more = false;
   st.recent = [q].concat(st.recent.filter(x => x !== q)).slice(0, 6);
   render(); $('#sc').scrollTop = 0;
 }
 function goHome() {
-  st.mode = 'home'; st.q = null; st.view = 'list'; st.store = null; st.up = false; st.from = null; st.more = false; st.tab = 'price';
+  st.mode = 'home'; st.q = null; st.view = 'list'; st.store = null; st.snap = 'mid'; st.from = null; st.more = false; st.tab = 'price';
   viewSig = 'home|null|price';
   render();
 }
@@ -528,7 +528,7 @@ document.addEventListener('click', e => {
   if (d.cat) { st.cat = d.cat; renderSug(''); return; }
   if (d.tab) { st.tab = d.tab; st.view = 'list'; st.store = null; render(); $('#sc').scrollTop = 0; return; }
   if (d.act === 'home') { closeSearch(); closeBudget(); goHome(); return; }
-  if (d.act === 'kit') { st.mode = 'kit'; st.q = null; st.view = 'list'; st.up = false; render(); return; }
+  if (d.act === 'kit') { st.mode = 'kit'; st.q = null; st.view = 'list'; st.snap = 'mid'; render(); return; }
   if (d.q) { closeSearch(); openResults(d.q, {tab: d.tab2 || 'price'}); return; }
   if (d.pairof) { closeBudget(); setTimeout(() => openResults(d.pairof, {up: true, tab: 'pair', from: 'budget'}), 250); return; }
   if (el.classList.contains('pin') || el.classList.contains('spin')) { if (!mapReady) pinClick(d.s); return; }
@@ -608,19 +608,52 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeM
 $('#sform').addEventListener('submit', e => { e.preventDefault(); searchSubmit(); });
 $('#sinput').addEventListener('input', e => renderSug(e.target.value));
 
-/* 시트 끌기 */
-let gy = null;
-const grab = $('#grab');
-grab.addEventListener('pointerdown', e => { gy = e.clientY; grab.setPointerCapture(e.pointerId); });
-grab.addEventListener('pointerup', e => {
-  if (gy === null) return;
-  const dy = e.clientY - gy; gy = null;
-  if (Math.abs(dy) < 6) st.up = !st.up;
-  else if (dy < 0) st.up = true;
-  else if (st.up) st.up = false;
-  else { goHome(); return; }
-  render();
+/* 시트 끌기: 작게(제목·탭만) · 중간 · 크게 3단계, 끌어서 올리고 내림. 내려도 검색은 유지(초기화는 검색창 ✕) */
+const sheetEl = $('#sheet');
+const appH = () => $('#app').clientHeight || 844;
+function snapTop(s) {
+  const H = appH();
+  if (s === 'full') return $('#searchBar').offsetTop + 106;
+  if (s === 'peek') return H - 152;
+  return H - Math.round(Math.min(360, Math.max(250, H * 0.4)));
+}
+function placeSheet() {
+  if (!['peek', 'mid', 'full'].includes(st.snap)) st.snap = 'mid';
+  sheetEl.style.top = st.mode === 'home' ? appH() + 'px' : snapTop(st.snap) + 'px';
+}
+let drag = null;
+sheetEl.addEventListener('pointerdown', e => {
+  if (st.mode === 'home') return;
+  const onGrab = !!e.target.closest('.grab');
+  if (!onGrab && (!e.target.closest('.sh') || e.target.closest('button, input, label, a'))) return;
+  drag = {y: e.clientY, top: sheetEl.offsetTop, grab: onGrab, moved: false};
+  sheetEl.setPointerCapture(e.pointerId);
 });
+sheetEl.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dy = e.clientY - drag.y;
+  if (!drag.moved && Math.abs(dy) < 6) return;
+  drag.moved = true; sheetEl.classList.add('drag');
+  sheetEl.style.top = Math.max(snapTop('full') - 20, Math.min(snapTop('peek') + 50, drag.top + dy)) + 'px';
+});
+function endDrag(e) {
+  if (!drag) return;
+  const d = drag; drag = null; sheetEl.classList.remove('drag');
+  const order = ['full', 'mid', 'peek'];
+  if (!d.moved) {
+    if (d.grab) { st.snap = st.snap === 'peek' ? 'mid' : st.snap === 'mid' ? 'full' : 'mid'; render(); }
+    return;
+  }
+  const now = sheetEl.offsetTop, dy = e.clientY - d.y;
+  let best = order.reduce((b, s) => Math.abs(snapTop(s) - now) < Math.abs(snapTop(b) - now) ? s : b, 'mid');
+  if (best === st.snap && Math.abs(dy) > 30) {
+    const i = order.indexOf(st.snap) + (dy > 0 ? 1 : -1);
+    if (i >= 0 && i < order.length) best = order[i];
+  }
+  st.snap = best; render();
+}
+sheetEl.addEventListener('pointerup', endDrag);
+sheetEl.addEventListener('pointercancel', endDrag);
 $('#dim').addEventListener('click', closeBudget);
 let by = null;
 const bgrab = $('#bgrab');
@@ -673,6 +706,7 @@ function fit() {
   const r = document.documentElement.style;
   r.setProperty('--w', w); r.setProperty('--h', Math.round(h));
   if (mapReady) MK.resize(w, Math.round(h));
+  if (typeof placeSheet === 'function') requestAnimationFrame(placeSheet);
 }
 new ResizeObserver(fit).observe(document.documentElement);
 fit();
