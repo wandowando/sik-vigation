@@ -97,7 +97,16 @@ body.phone .home-ind{display:none}
 .widget{position:absolute;left:0;right:0;bottom:100px;z-index:12;transition:opacity .25s}
 .wrow{display:flex;gap:10px;padding-left:16px}
 .card{background:#fff;border-radius:20px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
-.wcard{width:calc(var(--w,390)*1px - 32px);flex:none;padding:15px 18px 14px;display:block}
+.wcard{width:calc(var(--w,390)*1px - 32px);flex:none;padding:10px 14px 11px;display:block}
+.wc-row{display:flex;align-items:center;gap:10px}
+.wc-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.wc-l{font-size:12px;color:var(--sub);font-weight:600}
+.wc-a{font-size:18px;font-weight:800;letter-spacing:-0.4px;white-space:nowrap}
+.wc-a small{font-size:12px;color:var(--sub);font-weight:600;margin-left:4px;letter-spacing:-0.2px}
+.wc-a.over{color:var(--warn)}
+.wc-go{font-size:12.5px;font-weight:800;color:var(--accent-d);white-space:nowrap}
+.wc-go.cta{color:#fff;background:var(--accent);border-radius:12px;padding:7px 11px}
+.wcard .bar.thin{height:5px;margin:8px 0 0}
 .wcard .top{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--sub)}
 .wcard .hint{margin-left:auto;font-size:12px;color:var(--accent-d);font-weight:700;display:flex;align-items:center;gap:2px}
 .wcard .amt{font-size:25px;font-weight:800;margin:6px 0 2px;letter-spacing:-0.6px}
@@ -230,7 +239,51 @@ body.phone .home-ind{display:none}
 .berr{font-size:12px;color:var(--warn);min-height:16px;margin:-4px 0 8px}
 .wcard .setline{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}
 .wcard .setline b{color:#fff;background:var(--accent);border-radius:12px;padding:7px 12px;font-size:13px}
-.bscroll{position:absolute;inset:0;overflow-y:auto;padding:18px 16px 130px;overscroll-behavior:contain}
+.bscroll{position:absolute;inset:0;overflow-y:auto;padding:22px 16px 40px;overscroll-behavior:contain}
+.editlink{font-size:12.5px;font-weight:700;color:var(--accent-d);border:1px solid #BDEBD0 !important;border-radius:12px;padding:3px 11px !important;margin-left:8px;white-space:nowrap}
+.dish{border:1.5px solid var(--line);border-radius:18px;padding:13px 14px 6px;margin-bottom:10px;background:#fff}
+.dish.ready{border-color:var(--accent);background:linear-gradient(180deg,#F1FCF5,#fff)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dn{font-size:17px;font-weight:800;letter-spacing:-0.4px}
+.dn small{font-size:12px;color:var(--sub);font-weight:600;margin-left:4px}
+.dd{font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.4}
+.dc{font-size:11.5px;color:var(--sub);text-align:right;white-space:nowrap;font-weight:600}
+.dc b{display:block;font-size:15px;color:var(--ink);font-weight:800}
+.dc b.ok{color:var(--accent-d)}
+.dformula{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:10px 0 6px;font-size:13px;font-weight:700}
+.ing{border-radius:10px;padding:4px 9px;background:var(--bg)}
+.ing.home{background:var(--accent-soft);color:var(--accent-d)}
+.ing.base{background:var(--ink);color:#fff}
+.ing.ext{background:#fff;border:1px dashed #C7CBD1;color:var(--sub)}
+.plus{color:var(--mute);font-weight:600}
+.drow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #F1F2F4}
+.drow .w{font-size:13.5px;font-weight:800}
+.drow .s{font-size:12px;color:var(--sub);margin-top:1px}
+.drow .s b{color:var(--ink)}
+.more{display:block;width:100%;height:42px;border-radius:12px;background:var(--bg);font-size:13.5px;font-weight:700;color:var(--sub);text-align:center !important;margin-top:6px}
+.onb{position:absolute;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;padding-top:47px}
+body.phone .onb{padding-top:12px}
+.onb-top{display:flex;justify-content:flex-end;padding:6px 18px 0}
+.onb-skip{font-size:14px;font-weight:700;color:var(--sub);padding:8px 4px}
+.onb-track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.onb-track::-webkit-scrollbar{display:none}
+.onb-s{flex:none;width:100%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px;text-align:center}
+.onb-ill{width:100%;max-width:320px;height:250px;border-radius:26px;background:#F3F2EE;position:relative;overflow:hidden;margin-bottom:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px}
+.onb-step{font-size:13px;font-weight:800;color:var(--accent-d);margin-bottom:6px}
+.onb-s h3{font-size:23px;font-weight:800;letter-spacing:-0.6px;line-height:1.3}
+.onb-s p{font-size:14.5px;color:var(--sub);line-height:1.55;margin-top:10px;max-width:310px}
+.onb-foot{padding:14px 18px 30px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.onb-dots{display:flex;gap:6px}
+.onb-dots i{width:7px;height:7px;border-radius:4px;background:#D5D9DE;transition:width .25s,background .25s}
+.onb-dots i.on{width:20px;background:var(--accent)}
+.onb-foot .btn{width:100%}
+.mini{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:9px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+.mini .r{margin-left:auto;font-weight:800}
+.mini .ok{color:var(--good)}
+.mini .no{color:var(--warn)}
+.mpins{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mpin{background:#fff;border-radius:14px;padding:5px 11px;font-size:14px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.15)}
+.mpin.best{background:var(--accent);color:#fff}
 .hdr{height:52px;display:flex;align-items:center;justify-content:space-between}
 .hdr .t{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:800}
 .seg{height:42px;background:#E9EBEE;border-radius:21px;display:grid;grid-template-columns:1fr 1fr;padding:4px;font-size:14px;font-weight:700;color:#7A8089;margin:5px 0 12px}
@@ -332,7 +385,6 @@ body.phone .home-ind{display:none}
   <section class="pane" id="budgetPane" aria-label="식재료 예산 통장" aria-hidden="true">
     <div class="bgrab" id="bgrab"><i></i></div>
     <div class="bscroll" id="bscroll"></div>
-    <div class="bbottom"><button class="btn navy" id="closeBudget">지도로 돌아가기</button><button class="btn acc" id="fillBtn">예산 정하기</button></div>
   </section>
 
   <div class="sov" id="sov" hidden>
@@ -342,6 +394,17 @@ body.phone .home-ind{display:none}
     </div>
     <div class="sbody" id="sbody"></div>
   </div>
+
+  <section class="onb" id="onb" hidden aria-label="식비게이션 사용법">
+    <div class="onb-top"><button class="onb-skip" id="onbSkip">건너뛰기</button></div>
+    <div class="onb-track" id="onbTrack">
+      <div class="onb-s"><div class="onb-ill"><div class="mini"><span class="mark" style="width:18px;height:18px;border-radius:6px"></span>재료 검색 · <b>두부</b></div><div class="mpins"><span class="mpin best">1,200원 최저</span><span class="mpin">1,300원</span><span class="mpin">2,000원</span></div></div><div class="onb-step">1 / 4</div><h3>재료를 검색하면<br>걸어서 갈 수 있는 가게가 떠요</h3><p>지도 위 핀에 가게별 1인분 가격이 보이고, 가장 싼 곳은 초록색이에요.</p></div>
+      <div class="onb-s"><div class="onb-ill"><div class="mini">두부 반 모 150g<span class="r">1,200원</span></div><div class="mini ok" style="font-size:12.5px">✓ 혼자 기한 안에 다 먹을 수 있어요</div><div class="mini">두부 1모 300g<span class="r">2,000원</span></div><div class="mini no" style="font-size:12.5px">약 40% 남아 버릴 수 있어요</div></div><div class="onb-step">2 / 4</div><h3>싼 것보다<br>다 먹을 만큼 싼 것</h3><p>'1인분 실질가'는 혼자 기한 안에 먹을 수 있는 양을 기준으로 다시 계산한 가격이에요.</p></div>
+      <div class="onb-s"><div class="onb-ill"><div class="dformula" style="justify-content:center"><span class="ing home">대파 (집)</span><span class="plus">+</span><span class="ing">계란</span><span class="plus">=</span><span class="ing base">파 계란국</span></div><div class="mini">계란 4구 · GS25<span class="r">2,300원</span></div></div><div class="onb-step">3 / 4</div><h3>집에 남은 재료로<br>한 끼 요리를 추천해요</h3><p>남은 재료에 짝꿍 재료만 더하면 만들 수 있는 요리와, 더 사야 할 재료의 가격을 보여 드려요.</p></div>
+      <div class="onb-s"><div class="onb-ill"><div class="mini" style="flex-direction:column;align-items:stretch;gap:6px"><span style="font-size:12px;color:var(--sub)">이번 주 식비 · 일요일까지 4일</span><span style="font-size:20px;font-weight:800">28,800원 남음</span><span class="bar" style="height:6px"><i style="width:4%"></i></span></div></div><div class="onb-step">4 / 4</div><h3>이번 주 식비 예산을 정하고<br>담은 만큼 확인해요</h3><p>지도 아래 예산 카드를 누르면 식재료 예산 통장이 열려요. 손잡이를 아래로 내리면 닫혀요.</p></div>
+    </div>
+    <div class="onb-foot"><div class="onb-dots" id="onbDots"><i class="on"></i><i></i><i></i><i></i></div><button class="btn acc" id="onbNext">다음</button></div>
+  </section>
 
   <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
   <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
@@ -410,16 +473,17 @@ const P = {
     {s:'cu2', n:'된장 소용량', size:170, u:'g', price:2300, use:1},
     {s:'em', n:'된장 1회분', size:30, u:'g', price:1000, use:1}]
 };
-/* 보완재: 함께 쓰면 한 끼가 완성되는 짝꿍 */
-const PAIR = {
-  '두부': [['애호박','된장찌개'],['된장','된장찌개'],['대파','두부조림']],
-  '대파': [['계란','파 계란국'],['두부','두부조림']],
-  '계란': [['대파','파 계란볶음밥'],['양파','양파 계란덮밥']],
-  '양파': [['계란','양파 계란덮밥'],['애호박','애호박 양파볶음']],
-  '애호박': [['두부','된장찌개'],['양파','애호박 양파볶음']],
-  '콩나물': [['대파','콩나물국'],['두부','콩나물 두부국']],
-  '된장': [['두부','된장찌개'],['애호박','된장찌개']]
-};
+/* 보완재: 함께 쓰면 한 끼가 되는 요리 (밥은 집에 있다고 가정) */
+const RECIPES = [
+  {n:'된장찌개', d:'두부와 애호박을 된장에 끓인 국물 요리', need:['두부','애호박','된장']},
+  {n:'두부조림', d:'두부를 대파 넣은 양념에 졸인 반찬', need:['두부','대파']},
+  {n:'파 계란국', d:'계란을 풀고 대파를 넣은 맑은 국', need:['계란','대파']},
+  {n:'파 계란볶음밥', d:'밥에 대파와 계란만 넣고 볶는 한 그릇', need:['대파','계란'], extra:'밥'},
+  {n:'양파 계란덮밥', d:'양파와 계란을 익혀 밥 위에 올린 한 그릇', need:['양파','계란'], extra:'밥'},
+  {n:'애호박 양파볶음', d:'애호박과 양파를 기름에 볶은 반찬', need:['애호박','양파']},
+  {n:'콩나물국', d:'콩나물에 대파를 넣어 끓인 맑은 국', need:['콩나물','대파']},
+  {n:'콩나물 두부국', d:'콩나물과 두부를 넣어 끓인 국', need:['콩나물','두부']}
+];
 const ALIAS = {'파':'대파','달걀':'계란','호박':'애호박','두부 반 모':'두부'};
 const KITS0 = [
   {id:'k1', s:'cu2', n:'된장찌개 1인 키트', items:'두부 반 모 + 애호박 반 개 + 된장 1회분', keys:['두부','애호박','된장'], price:3200, sep:4100, until:'21:00', left:2, pair:'대파'},
@@ -498,6 +562,29 @@ const storeRows = k => {
   return Object.values(by).sort((a, b) => key(a) - key(b));
 };
 const kitsFor = k => st.kits.filter(x => !k || x.keys.includes(k));
+/* 기준 재료 q로 만들 수 있는 요리: 더 사야 할 재료가 적은 순 */
+const toBuy = (r, q) => r.need.filter(k => k !== q && !atHome(k));
+const dishesFor = q => RECIPES.filter(r => r.need.includes(q)).sort((a, b) => toBuy(a, q).length - toBuy(b, q).length);
+function dishHtml(r, q, storeOnly) {
+  const miss = toBuy(r, q);
+  let sum = 0;
+  const rows = miss.map(k => {
+    const p = bestAt(k, storeOnly);
+    if (!p) return '<div class="drow"><div><div class="w">' + k + '</div><div class="s">이 매장에는 없어요</div></div><span></span></div>';
+    sum += p.price;
+    const id = k + '|' + p.s + '|' + p.n;
+    const done = st.added[id];
+    return '<div class="drow"><div><div class="w">' + k + ' 사기</div><div class="s">' + (storeOnly ? '' : esc(S[p.s].n) + ' · ') + esc(p.n) + ' · <b class="num">' + won(p.price) + '</b></div></div><button class="add' + (done ? ' done' : '') + '" data-add="' + esc(id) + '">' + (done ? '담았어요' : '담기') + '</button></div>';
+  }).join('');
+  const chips = r.need.map(k => {
+    const h = atHome(k);
+    const cls = k === q ? (h ? 'home' : 'base') : (h ? 'home' : '');
+    return '<span class="ing ' + cls + '">' + k + (h ? ' (집)' : '') + '</span>';
+  }).join('<span class="plus">+</span>') + (r.extra ? '<span class="plus">+</span><span class="ing ext">' + r.extra + '</span>' : '');
+  return '<div class="dish' + (miss.length ? '' : ' ready') + '"><div class="dh"><div><div class="dn">' + r.n + '<small>1인분</small></div><div class="dd">' + r.d + '</div></div>' +
+    '<div class="dc">' + (miss.length ? '더 살 재료<b class="num">' + won(sum) + '</b>' : (atHome(q) ? '<b class="ok">바로 가능</b>집에 다 있어요' : '<b class="ok">추가 재료 없음</b>' + q + '만 사면 돼요')) + '</div></div>' +
+    '<div class="dformula">' + chips + '<span class="plus">=</span><span class="ing base">' + r.n + '</span></div>' + rows + '</div>';
+}
 
 /* ---- 렌더 ---- */
 function renderChips() {
@@ -552,7 +639,7 @@ function drawMarkers() {
 }
 function pinClick(s) {
   if (st.mode === 'home') { toast(S[s].n + ' · 재료를 검색하면 1인분 가격이 보여요', '검색', openSearch); return; }
-  if (st.mode === 'kit') { st.up = true; render(); return; }
+  if (st.mode === 'kit' || st.pairView) { st.up = true; render(); return; }
   st.view = 'store'; st.store = s; st.opt = 0; render(); $('#sc').scrollTop = 0;
 }
 function renderPins() {
@@ -561,6 +648,14 @@ function renderPins() {
     list = Object.keys(S).map(s => [s, S[s].n, {nm:true}]);
   } else if (st.mode === 'kit') {
     list = st.kits.map(k => [k.s, won(k.price), {tag:'키트'}]);
+  } else if (st.pairView) {
+    const by = {};
+    dishesFor(st.q).forEach(r => toBuy(r, st.q).forEach(k => {
+      const p = bestAt(k); if (!p) return;
+      const v = by[p.s] = by[p.s] || {ks: [], sum: 0};
+      if (!v.ks.includes(k)) { v.ks.push(k); v.sum += p.price; }
+    }));
+    list = Object.keys(by).map(s => [s, by[s].ks.join('·') + ' ' + won(by[s].sum), {tag:'짝꿍'}]);
   } else {
     list = storeRows(st.q).map((p, i) => {
       const hasKit = st.kits.some(k => k.s === p.s && k.keys.includes(st.q));
@@ -579,18 +674,6 @@ function kitHtml(k) {
     '<div class="kf">' + (pair ? '<span class="note ok">' + CHECK + '집에 남은 ' + pair.k + '와 짝꿍이에요</span>' : '<span></span>') +
     '<button class="add' + (k.done ? ' done' : '') + '" data-kit="' + k.id + '">' + (k.done ? '예약됨' : '픽업 예약') + '</button></div></div>';
 }
-function pairsHtml(q, storeOnly) {
-  const list = (PAIR[q] || []).map(([k, dish]) => {
-    const h = atHome(k);
-    if (h) return '<div class="pair home"><div class="pico">' + k.slice(0, 2) + '</div><div><div class="pn">' + k + '<small>' + dish + '</small></div><div class="pd">집에 <b>' + h.a + '</b> 있어요 · 기한 D-' + h.d + ' · 새로 사지 않아도 돼요</div></div><span class="hm">집에 있어요</span></div>';
-    const p = bestAt(k, storeOnly);
-    if (!p) return '';
-    const id = k + '|' + p.s + '|' + p.n;
-    const done = st.added[id];
-    return '<div class="pair"><div class="pico">' + k.slice(0, 2) + '</div><div><div class="pn">' + k + '<small>' + dish + '</small></div><div class="pd">' + (storeOnly ? '' : esc(S[p.s].n) + ' · ') + esc(p.n) + ' · <b class="num">' + won(p.price) + '</b></div></div><button class="add' + (done ? ' done' : '') + '" data-add="' + esc(id) + '">' + (done ? '담았어요' : '담기') + '</button></div>';
-  }).join('');
-  return list;
-}
 function renderSheet() {
   const sc = $('#sc');
   if (st.mode === 'kit') {
@@ -606,6 +689,20 @@ function renderSheet() {
   const rows = storeRows(q);
   const h = atHome(q);
   const kits = kitsFor(q);
+  if (st.pairView) {
+    const rowHtml = (p, i) => '<button class="row' + (i === 0 ? ' best' : '') + '" data-open="' + p.s + '"><span class="rk">' + (i + 1) + '</span><span><span class="rst">' + esc(S[p.s].n) + (i === 0 ? '<span class="lbl">추천</span>' : '') + '</span><span class="rpd" style="display:block">' + esc(p.n) + ' · ' + walkMin(p.s) + '</span></span><span class="rr"><span class="pr num" style="display:block">' + won(p.price) + '</span><span class="unit" style="display:block">' + effTxt(p) + '</span></span></button>';
+    sc.innerHTML =
+      (st.from === 'budget' ? '<button class="back" id="toBudget">‹ 예산 통장으로</button>' : '') +
+      '<div class="sh"><h2>' + (h ? '집에 있는 ' : '') + q + '로<small>만들 수 있는 요리</small></h2></div>' +
+      '<div class="ssub">' + (h ? '집에 <b>' + q + ' ' + h.a + '</b> · 기한 D-' + h.d + ' · ' : '') + '짝꿍 재료만 더하면 한 끼가 돼요</div>' +
+      '<div style="margin-top:12px">' + dishesFor(q).map(r => dishHtml(r, q)).join('') + '</div>' +
+      (kits.length ? '<div class="sec">' + q + '가 들어간 마감 짝꿍 키트<span>오늘만</span></div>' + kits.map(kitHtml).join('') : '') +
+      '<div class="sec">' + q + '가 더 필요하다면<span>1인분 실질가 기준</span></div>' +
+      '<div>' + rows.slice(0, st.more ? rows.length : 1).map(rowHtml).join('') + '</div>' +
+      (rows.length > 1 ? '<button class="more" id="moreStores">' + (st.more ? '접기' : '다른 매장 ' + (rows.length - 1) + '곳 더보기') + '</button>' : '') +
+      '<p class="foot">매장 위치는 실제 · 가격과 상품은 제휴를 가정한 예시이며 실제 매장의 가격이 아닙니다</p>';
+    return;
+  }
   sc.innerHTML =
     '<div class="sh"><div><h2>' + q + '<small>1인분 최저가</small></h2><div class="ssub">매장 ' + rows.length + '곳 · ' + (st.real ? '1인분 실질가' : '판매가') + ' 낮은 순 · 예시 가격</div></div>' +
     '<button class="sw' + (st.real ? ' on' : '') + '" id="realSw" aria-pressed="' + st.real + '">1인분 실질가<i></i></button></div>' +
@@ -613,9 +710,9 @@ function renderSheet() {
     (h ? '<div class="banner"><span class="mark">' + MARK + '</span><span>집에 <b>' + q + ' ' + h.a + '</b>가 있어요 (기한 D-' + h.d + '). 먼저 쓰고, 부족할 때 사세요.</span></div>' : '') +
     '<div>' + rows.map((p, i) =>
       '<button class="row' + (i === 0 ? ' best' : '') + '" data-open="' + p.s + '"><span class="rk">' + (i + 1) + '</span><span><span class="rst">' + esc(S[p.s].n) + (i === 0 ? '<span class="lbl">최저</span>' : '') + '</span><span class="rpd" style="display:block">' + esc(p.n) + ' · ' + walkMin(p.s) + '</span>' + noteHtml(p) + '</span><span class="rr"><span class="pr num" style="display:block">' + won(p.price) + '</span><span class="unit" style="display:block">' + effTxt(p) + '</span></span></button>').join('') + '</div>' +
-    '<div class="sec" id="pairSec">' + q + '와 짝꿍 재료<span>보완재 추천</span></div>' +
-    '<div class="secsub">함께 쓰면 한 끼가 완성되는 재료예요. 집에 있는 재료부터 짝지어 드려요.</div>' +
-    pairsHtml(q) +
+    '<div class="sec" id="pairSec">' + q + '로 만들 수 있는 요리<span>짝꿍 재료 추천</span></div>' +
+    '<div class="secsub">함께 쓰면 한 끼가 되는 짝꿍 재료예요. 집에 있는 재료가 많은 요리부터 보여 드려요.</div>' +
+    dishesFor(q).map(r => dishHtml(r, q)).join('') +
     (kits.length ? '<div class="sec">' + q + '가 들어간 마감 짝꿍 키트<span>오늘만</span></div>' + kits.map(kitHtml).join('') : '') +
     '<p class="foot">매장 위치는 실제 · 가격, 상품, 남김 비율은 제휴를 가정한 예시이며 실제 매장의 가격이 아닙니다</p>';
 }
@@ -636,22 +733,20 @@ function storeHtml(q, s) {
     (st.budget === null ? '<div class="budget"><span>이번 주 예산을 정하면 남는 금액을 보여 드려요</span><button class="hm" id="setBudget2">예산 정하기</button></div>'
       : '<div class="budget"><span>담으면 이번 주 예산</span><span><b class="num">' + won(r) + '</b> <span class="ar">→</span> <b class="num" style="color:' + (r - sel.price < 0 ? 'var(--warn)' : 'var(--accent-d)') + '">' + won(r - sel.price) + '</b></span></div>') +
     '<div class="acts"><button class="btn line" data-toast="길찾기는 제휴 이후 실제 경로 안내로 연결돼요">길찾기</button><button class="btn acc" id="buyBtn">예산에 담기</button></div>' +
-    '<div class="sec">이 매장의 짝꿍 재료<span>보완재 추천</span></div>' + pairsHtml(q, s) +
+    '<div class="sec">이 매장에서 함께 사면 되는 요리<span>짝꿍 재료 추천</span></div>' + dishesFor(q).map(r => dishHtml(r, q, s)).join('') +
     kits.map(kitHtml).join('') +
     '<p class="foot">이 매장의 실제 가격이 아닌 제휴 가정 예시 가격입니다</p>';
 }
 function renderWidget() {
-  const top = '<span class="top"><span class="mark">' + MARK + '</span>이번 주 식비 예산<span class="hint">눌러서 예산 통장 <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#029E48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>';
   if (st.budget === null) {
-    $('#wcard').innerHTML = top + '<span class="amt" style="display:block;font-size:21px">이번 주 예산을 정해 주세요</span>' +
-      '<span class="setline"><span>한 주에 장보기에 쓸 금액을 직접 입력해요</span><b>예산 정하기</b></span>';
+    $('#wcard').innerHTML = '<span class="wc-row"><span class="mark">' + MARK + '</span><span class="wc-txt"><span class="wc-l">이번 주 식비 예산</span><span class="wc-a" style="font-size:16px">예산을 정해 주세요</span></span><span class="wc-go cta">정하기</span></span>';
     return;
   }
   const r = remain(), pct = Math.max(0, Math.min(100, spent() / st.budget * 100));
-  $('#wcard').innerHTML = top +
-    '<span class="amt num" style="display:block' + (r < 0 ? ';color:var(--warn)' : '') + '">' + (r < 0 ? won(-r) + ' 초과' : won(r) + ' 남음') + '<small>/ ' + won(st.budget) + '</small></span>' +
-    '<span class="bar' + (r < 0 ? ' over' : '') + '" style="display:block"><i style="width:' + pct + '%"></i></span>' +
-    '<span class="meta"><span>일요일까지 <b>' + daysLeft() + '일</b> · 하루 약 <b class="num">' + won(Math.max(0, Math.floor(r / daysLeft() / 10) * 10)) + '</b></span><span>집에 남은 재료 <b>' + st.home.length + '개</b></span></span>';
+  $('#wcard').innerHTML = '<span class="wc-row"><span class="mark">' + MARK + '</span><span class="wc-txt"><span class="wc-l">이번 주 식비 · 일요일까지 ' + daysLeft() + '일</span>' +
+    '<span class="wc-a num' + (r < 0 ? ' over' : '') + '">' + (r < 0 ? won(-r) + ' 초과' : won(r) + ' 남음') + '<small>/ ' + won(st.budget) + '</small></span></span>' +
+    '<span class="wc-go">통장 ›</span></span>' +
+    '<span class="bar thin' + (r < 0 ? ' over' : '') + '" style="display:block"><i style="width:' + pct + '%"></i></span>';
 }
 function renderTabs() {
   const tabs = [['발견','<path d="M12 2.5c-3.9 0-7 3-7 6.9C5 14.6 12 21.5 12 21.5s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="none" stroke="CUR" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="CUR"/>'],
@@ -674,17 +769,16 @@ function renderBudget() {
   const order = Object.keys(days).map(Number).sort((a, b) => b - a);
   const hero = st.budget === null
     ? '<div class="card setup"><div class="k" style="justify-content:center;font-size:13px;color:var(--sub);font-weight:600">' + md(dayDate(0)) + ' – ' + md(dayDate(6)) + '</div><div class="big">이번 주 식비 예산을 정해 주세요</div><p>한 주 동안 장보기에 쓸 금액을 직접 입력하면, 남은 금액과 하루에 쓸 수 있는 돈을 계산해 드려요.</p><button class="btn acc" id="setBudget">예산 정하기</button></div>'
-    : '<div class="card hero"><div class="k">이번 주 식비 예산 <span class="pill">직접 입력</span><span style="margin-left:auto;font-size:12px">' + md(dayDate(0)) + ' – ' + md(dayDate(6)) + '</span></div>' +
+    : '<div class="card hero"><div class="k">이번 주 식비 예산<span style="margin-left:auto;font-size:12px">' + md(dayDate(0)) + ' – ' + md(dayDate(6)) + '</span><button class="editlink" id="editBudget">수정</button></div>' +
       '<div class="big num' + (over ? ' over' : '') + '">' + (over ? won(-r) + ' 초과' : won(r)) + '</div>' +
       '<div class="of num">' + won(st.budget) + ' 중 ' + won(sp) + ' 사용</div>' +
       '<div class="bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, sp / st.budget * 100) + '%"></i></div>' +
       (over ? '<div class="info over"><span>이번 주 예산을 넘었어요</span><span><b class="num">' + won(-r) + '</b> 초과</span></div>'
-            : '<div class="info"><span>일요일까지 ' + dl + '일</span><span>하루 약 <b class="num">' + won(Math.floor(r / dl / 10) * 10) + '</b> 쓸 수 있어요</span></div>') + '</div>' +
-      '<div class="row2"><button class="pillbtn" id="editBudget">예산 수정</button></div>';
+            : '<div class="info"><span>일요일까지 ' + dl + '일</span><span>하루 약 <b class="num">' + won(Math.floor(r / dl / 10) * 10) + '</b> 쓸 수 있어요</span></div>') + '</div>';
   $('#bscroll').innerHTML =
-    '<div class="hdr"><button id="closeBudgetX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#1D2228" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="t"><span class="mark">' + MARK + '</span>식재료 예산 통장</div><button id="gear" aria-label="설정"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#1D2228" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#1D2228" stroke-width="2" stroke-linecap="round"/></svg></button></div>' +
+    '<div class="hdr"><span style="width:23px"></span><div class="t"><span class="mark">' + MARK + '</span>식재료 예산 통장</div><button id="gear" aria-label="설정"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#1D2228" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#1D2228" stroke-width="2" stroke-linecap="round"/></svg></button></div>' +
     hero +
-    '<div class="card stock" style="margin-top:10px"><div class="tt">집에 남은 재료<span>예시 · 누르면 짝꿍 재료 추천</span></div><div class="sgrid">' +
+    '<div class="card stock" style="margin-top:10px"><div class="tt">집에 남은 재료<span>예시 · 누르면 만들 수 있는 요리</span></div><div class="sgrid">' +
     st.home.map(h => '<button class="schip" data-pairof="' + h.k + '">' + h.k + ' <small>' + h.a + '</small><em class="' + (h.d <= 2 ? 'hot' : '') + '">D-' + h.d + '</em></button>').join('') + '</div></div>' +
     '<div class="waste"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8z" fill="none" stroke="#029E48" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 7h17M9 7V4.5h6V7" fill="none" stroke="#029E48" stroke-width="2" stroke-linecap="round"/></svg></div>' +
     '<div><div class="a">이번 주 버린 식재료 0건</div><div class="b">버린 재료가 생기면 다음 장보기 땐 <b>소포장 상품</b>을 먼저 보여 드려요</div></div></div>' +
@@ -692,7 +786,6 @@ function renderBudget() {
       days[d].map(t => '<div class="tx' + (t.isNew ? ' new' : '') + '"><div><div class="m">' + esc(t.m) + (t.tag ? '<span class="tag2">' + esc(t.tag) + '</span>' : '') + '</div><div class="s">' + esc(t.s) + '</div></div><div class="r"><div class="v num">' + won(t.v) + '</div>' + (st.budget !== null ? '<div class="bal num">' + won(balMap.get(t)) + '</div>' : '') + '</div></div>').join('')).join('')
       : '<div class="empty2">아직 담은 재료가 없어요.<br>지도에서 재료를 검색해 담아 보세요.</div>') + '</div>' +
     '<p class="foot" style="margin-bottom:10px">예산과 담은 내역은 이 휴대폰에만 저장돼요 · 가격은 제휴 가정 예시</p>';
-  $('#fillBtn').textContent = st.budget === null ? '예산 정하기' : '예산 수정';
   st.tx.forEach(t => { t.isNew = false; });
 }
 function render() {
@@ -700,7 +793,7 @@ function render() {
   app.classList.toggle('res', st.mode !== 'home');
   app.classList.toggle('up', st.up);
   const q = $('#searchOpen');
-  if (st.mode === 'res') { q.className = 'q'; q.innerHTML = esc(st.q) + '<small>· 1인분 최저가</small>'; }
+  if (st.mode === 'res') { q.className = 'q'; q.innerHTML = esc(st.q) + '<small>· ' + (st.pairView ? '짝꿍 요리' : '1인분 최저가') + '</small>'; }
   else if (st.mode === 'kit') { q.className = 'q'; q.innerHTML = '짝꿍 키트<small>· 마감 임박</small>'; }
   else { q.className = 'q ph'; q.textContent = '재료 검색 · 예: 두부, 대파'; }
   $('#searchClear').hidden = st.mode === 'home';
@@ -770,11 +863,13 @@ function geocodeStores() {
   });
 }
 function openResults(q, opts) {
-  st.mode = 'res'; st.q = q; st.view = 'list'; st.store = null; st.opt = 0; st.up = !!(opts && opts.up);
+  const o = opts || {};
+  st.mode = 'res'; st.q = q; st.view = 'list'; st.store = null; st.opt = 0; st.up = !!o.up;
+  st.pairView = !!o.pairView; st.from = o.from || null; st.more = false;
   render(); $('#sc').scrollTop = 0;
   if (opts && opts.pairs) setTimeout(() => { const el = $('#pairSec'); if (el) $('#sc').scrollTo({top:el.offsetTop - 8, behavior:'smooth'}); }, 420);
 }
-function goHome() { st.mode = 'home'; st.q = null; st.view = 'list'; st.store = null; st.up = false; render(); }
+function goHome() { st.mode = 'home'; st.q = null; st.view = 'list'; st.store = null; st.up = false; st.pairView = false; st.from = null; st.more = false; render(); }
 function addTx(m, s, v, tag) {
   st.tx.unshift({d:dow, m, s, v:-v, tag, isNew:true});
 }
@@ -822,18 +917,22 @@ document.addEventListener('click', e => {
   if (el.id === 'searchClear') { goHome(); return; }
   if (el.id === 'sovBack') { closeSearch(); return; }
   if (el.id === 'wcard') { if (st.budget === null) modal('budget'); else openBudget(); return; }
-  if (el.id === 'closeBudget' || el.id === 'closeBudgetX') { closeBudget(); return; }
+  if (el.id === 'toBudget') { goHome(); openBudget(); return; }
+  if (el.id === 'moreStores') { st.more = !st.more; render(); return; }
+  if (el.id === 'onbSkip') { endOnb(); return; }
+  if (el.id === 'onbNext') { nextOnb(); return; }
   if (el.id === 'setBudget' || el.id === 'setBudget2') { modal('budget'); return; }
   if (d.bsave) { saveBudget(); return; }
   if (el.id === 'realSw') { st.real = !st.real; render(); return; }
   if (d.act === 'home') { closeSearch(); closeBudget(); goHome(); return; }
   if (d.act === 'kit') { st.mode = 'kit'; st.q = null; st.view = 'list'; st.up = false; render(); return; }
   if (d.q) { closeSearch(); openResults(d.q); return; }
-  if (d.pairof) { closeBudget(); setTimeout(() => openResults(d.pairof, {up:true, pairs:true}), 250); return; }
+  if (d.pairof) { closeBudget(); setTimeout(() => openResults(d.pairof, {up:true, pairView:true, from:'budget'}), 250); return; }
   if (el.classList.contains('pin')) { if (!map) pinClick(d.s); return; }
   if (el.id === 'locBtn') { locate(false); return; }
   if (d.open) { st.view = 'store'; st.store = d.open; st.opt = 0; render(); $('#sc').scrollTop = 0; return; }
   if (d.back) { st.view = 'list'; st.store = null; render(); return; }
+  if (d.m === 'onb') { closeModal(); closeBudget(); openOnb(); return; }
   if (d.opt !== undefined) { st.opt = +d.opt; render(); return; }
   if (el.id === 'buyBtn') {
     if (needBudget()) return;
@@ -868,10 +967,9 @@ document.addEventListener('click', e => {
   }
   if (el.id === 'gear') { modal('reset'); return; }
   if (el.id === 'editBudget') { modal('budget'); return; }
-  if (el.id === 'fillBtn') { modal('budget'); return; }
   if (d.preset) { $('#binput').value = (+d.preset).toLocaleString('ko-KR'); $('#berr').textContent = ''; return; }
   if (d.m === 'close') { closeModal(); return; }
-  if (d.m === 'reset') { st = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} closeModal(); closeBudget(); goHome(); toast('처음 상태로 돌아갔어요'); return; }
+  if (d.m === 'reset') { st = fresh(); try { localStorage.removeItem(KEY); localStorage.removeItem(ONB); } catch (e) {} closeModal(); closeBudget(); goHome(); openOnb(); return; }
 });
 function modal(kind, lead) {
   const b = $('#mbox');
@@ -888,7 +986,8 @@ function modal(kind, lead) {
     setTimeout(() => i.focus(), 50);
     return;
   }
-  b.innerHTML = '<h3>데모 처음으로</h3><p>예산, 담은 재료, 예약한 키트를 모두 지워요. 사용성 테스트를 다시 시작할 때 쓰세요.</p><div class="mrow"><button class="btn line" data-m="close">취소</button><button class="btn acc" data-m="reset">처음으로</button></div>';
+  b.innerHTML = '<h3>설정</h3><p>사용법을 다시 보거나, 사용성 테스트를 처음부터 시작할 수 있어요.</p><button class="btn line" data-m="onb" style="width:100%;margin-bottom:8px">사용법 다시 보기</button>' +
+    '<p style="margin:10px 0 8px">데모 처음으로: 예산, 담은 재료, 예약한 키트를 모두 지워요.</p><div class="mrow"><button class="btn line" data-m="close">취소</button><button class="btn acc" data-m="reset">처음으로</button></div>';
   $('#modal').hidden = false;
 }
 function saveBudget() {
@@ -932,6 +1031,28 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (!$('#sov').hidden) closeSearch(); else if (budgetOpen()) closeBudget(); }
 });
 
+/* 처음 사용하는 사람을 위한 사용법 슬라이드 (이 휴대폰에서 한 번만) */
+const ONB = 'sikvigation.onb';
+const onbTrack = $('#onbTrack');
+const onbIdx = () => Math.round(onbTrack.scrollLeft / Math.max(1, onbTrack.clientWidth));
+function openOnb() { $('#onb').hidden = false; onbTrack.scrollLeft = 0; syncOnb(); }
+function endOnb(goBudget) {
+  $('#onb').hidden = true;
+  try { localStorage.setItem(ONB, '1'); } catch (e) {}
+  if (goBudget && st.budget === null) modal('budget');
+}
+function syncOnb() {
+  const i = onbIdx(), n = onbTrack.children.length;
+  [...$('#onbDots').children].forEach((d, j) => d.classList.toggle('on', j === i));
+  $('#onbNext').textContent = i >= n - 1 ? (st.budget === null ? '예산 정하고 시작하기' : '시작하기') : '다음';
+}
+function nextOnb() {
+  const i = onbIdx(), n = onbTrack.children.length;
+  if (i >= n - 1) { endOnb(true); return; }
+  onbTrack.scrollTo({left: (i + 1) * onbTrack.clientWidth, behavior: 'smooth'});
+}
+onbTrack.addEventListener('scroll', () => syncOnb(), {passive: true});
+
 function fit() {
   const W = innerWidth, H = innerHeight;
   const phone = W < 560;
@@ -944,6 +1065,9 @@ function fit() {
 const ro = new ResizeObserver(fit);
 ro.observe(document.documentElement);
 fit(); renderTabs(); initMap(); render(); locate(true);
+let seenOnb = false;
+try { seenOnb = !!localStorage.getItem(ONB); } catch (e) {}
+if (!seenOnb) openOnb();
 }
 </script>
 </body>
