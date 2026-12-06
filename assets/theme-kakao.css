@@ -59,7 +59,11 @@ body.phone{background:#fff}
 /* 매장 종류 색: 마트·슈퍼는 카카오 브라운 */
 .spin.t-mart,.spin.t-super{background:#3C1E1E}
 
-/* 길찾기 버튼: 노란 원 + 검은 화살표 */
-.route{background:var(--accent);box-shadow:0 2px 10px rgba(25,25,25,.22)}
-.route svg [stroke="#fff"]{stroke:#191919}
-.route svg [fill="#fff"]{fill:#191919}
+/* 카카오맵 앱의 실제 배치에 맞춤
+   - 길찾기 버튼은 검색창 바로 옆 (카카오맵 2023 홈탭 개편 공지: "길찾기 버튼이 검색창 옆으로 이동")
+   - 검색창·길찾기 버튼은 둥근 사각형, 길찾기는 파란 면 + 흰 화살표 (색값은 화면 대조 전 근사치) */
+#app{--kmap-blue:#3478F6}
+.search{border-radius:12px;right:70px;height:50px;box-shadow:0 1px 6px rgba(0,0,0,.16)}
+.route{top:var(--top);right:14px;width:50px;height:50px;border-radius:12px;background:var(--kmap-blue);box-shadow:0 1px 6px rgba(52,120,246,.35)}
+.chip{border-radius:18px;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.fab{border-radius:12px}

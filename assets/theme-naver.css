@@ -1,0 +1,17 @@
+/* 네이버 지도 버전 테마 — index.html 에서만 불러온다.
+   COLOUR 네이버 그린 #03C75A (공식 브랜드 컬러, navercorp.com 브랜드 리소스) · 글자 #222222
+          흰 글자는 그린 면 위에만, 강조 글자는 진한 그린 #02A848 / #018236
+   TYPE   나눔스퀘어 네오(NAVER, SIL Open Font License 1.1) — Regular 본문 · Bold 버튼 · ExtraBold 제목·가격
+          라이선스 assets/fonts/OFL-NanumSquareNeo.txt
+          화면에 쓰는 글자(KS X 1001 한글 2,350자 + 영문·기호)만 남긴 서브셋 WOFF */
+
+@font-face{font-family:"NanumSquare Neo";font-weight:400 500;font-style:normal;font-display:swap;src:url(fonts/NanumSquareNeo-Regular.woff) format("woff")}
+@font-face{font-family:"NanumSquare Neo";font-weight:600 700;font-style:normal;font-display:swap;src:url(fonts/NanumSquareNeo-Bold.woff) format("woff")}
+@font-face{font-family:"NanumSquare Neo";font-weight:800 900;font-style:normal;font-display:swap;src:url(fonts/NanumSquareNeo-ExtraBold.woff) format("woff")}
+
+body{font-family:"NanumSquare Neo","Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#app{--accent:#03C75A;--accent-d:#02A848;--accent-soft:#E0F8EC;--ink:#222222;letter-spacing:-0.3px}
+
+/* 나눔스퀘어 네오는 글자 폭이 넓어 큰 제목·가격은 자간을 조금 더 좁힌다 */
+.sh h2,.mbox h3,.onb-s h3,.hero .big,.setup .big,.pin .p,.wpill b{letter-spacing:-0.7px}
+.search .q,.chip,.tabs button{letter-spacing:-0.4px}
