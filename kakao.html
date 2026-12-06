@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3F2EE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="식비게이션">
+<link rel="manifest" href="manifest-kakao.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<title>식비게이션 · 카카오맵</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/app.css">
+<!--MAP-->
+<script>
+/* 카카오맵 버전: 카카오 개발자 콘솔의 JavaScript 키 (웹 도메인 https://wandowando.github.io 등록 필요) */
+window.SIK_CFG = {map: 'kakao', other: './', kakaoKey: ''};
+if (window.SIK_CFG.kakaoKey) document.write('<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + window.SIK_CFG.kakaoKey + '&libraries=services&autoload=false"><\/script>');
+</script>
+<script src="assets/map-kakao.js"></script>
+<!--/MAP-->
+</head>
+<body>
+<div id="stage">
+<div id="frame"><div id="app">
+  <div class="status"><span class="num">9:41</span><span class="r">
+    <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1D2228"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1D2228"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1D2228"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1D2228"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#1D2228" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#1D2228"/></svg>
+  </span></div>
+
+  <div class="pager" id="pager">
+    <section class="pane" id="mapPane" aria-label="장보기 지도">
+      <div id="nmap"></div>
+      <div class="demo">매장 위치는 실제 · 가격·키트는 예시</div>
+      <div class="maperr" id="mapErr" hidden><b>카카오맵을 불러오지 못했어요</b></div>
+
+      <div class="search" id="searchBar">
+        <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1C5.6 1 1.5 5 1.5 10.2 1.5 17 11 25 11 25s9.5-8 9.5-14.8C20.5 5 16.4 1 11 1z" fill="#1EC86B"/><circle cx="11" cy="10" r="3.6" fill="#fff"/></svg>
+        <button class="q ph" id="searchOpen">먹고 싶은 재료를 검색해 보세요</button>
+        <button class="xbtn" id="searchClear" hidden aria-label="검색 지우기"><i><svg width="8" height="8" viewBox="0 0 8 8"><path d="M1 1l6 6M7 1L1 7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></i></button>
+      </div>
+      <button class="route" data-toast="길찾기는 제휴 이후 실제 경로 안내로 연결돼요" aria-label="길찾기"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 19v-5a4 4 0 0 1 4-4h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 5.5l4.5 4.5L14 14.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="chips" id="chips"></div>
+      <button class="fab" id="locBtn" aria-label="현재 위치"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#2A2F36" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="#2A2F36"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#2A2F36" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="rescan" id="rescan" hidden>↻ 이 지역 식료품점 찾기</button>
+      <div class="loading" id="loading" hidden></div>
+      <div class="legend" aria-hidden="true"><span><i style="background:#2F7BEA"></i>편의점</span><span><i style="background:#029E48"></i>마트·슈퍼</span><span><i style="background:#5BAA3C"></i>청과</span><span><i style="background:#D9534F"></i>정육</span></div>
+
+      <div class="widget" id="widget">
+        <div class="wrow"><button class="card wcard" id="wcard" aria-label="식재료 예산 통장 열기"></button></div>
+      </div>
+
+      <div class="sheet" id="sheet">
+        <div class="grab" id="grab" role="button" aria-label="목록 펼치기"><i></i></div>
+        <div class="sc" id="sc"></div>
+      </div>
+    </section>
+  </div>
+  <div class="dim" id="dim"></div>
+  <section class="pane" id="budgetPane" aria-label="식재료 예산 통장" aria-hidden="true">
+    <div class="bgrab" id="bgrab"><i></i></div>
+    <div class="bscroll" id="bscroll"></div>
+  </section>
+
+  <div class="sov" id="sov" hidden>
+    <div class="sbar">
+      <button class="ibtn" id="sovBack" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#1D2228" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <form class="sin" id="sform" autocomplete="off"><input id="sinput" type="search" enterkeyhint="search" placeholder="재료 이름 · 초성도 돼요 (예: ㄷㅍ)" aria-label="재료 검색"></form>
+    </div>
+    <div class="sbody" id="sbody"></div>
+  </div>
+
+  <section class="onb" id="onb" hidden aria-label="식비게이션 사용법">
+    <div class="onb-top"><button class="onb-skip" id="onbSkip">건너뛰기</button></div>
+    <div class="onb-track" id="onbTrack">
+      <div class="onb-s"><div class="onb-ill"><div class="mini"><span class="mark" style="width:18px;height:18px;border-radius:6px"></span>재료 검색 · <b>두부</b></div><div class="mpins"><span class="mpin best">1,200원 최저</span><span class="mpin">1,300원</span><span class="mpin">2,000원</span></div></div><div class="onb-step">1 / 4 · 위치 기반 최저가</div><h3>재료를 검색하면<br>내 주변 1인분 최저가가 떠요</h3><p>걸어서 갈 수 있는 가게들의 가격이 지도 핀에 보이고, 가장 싼 곳은 초록색이에요.</p></div>
+      <div class="onb-s"><div class="onb-ill"><div class="mini">두부 반 모 150g<span class="r">1,200원</span></div><div class="mini ok" style="font-size:12.5px">✓ 혼자 기한 안에 다 먹을 수 있어요</div><div class="mini">두부 1모 600g<span class="r">2,700원</span></div><div class="mini no" style="font-size:12.5px">약 65% 남아 버릴 수 있어요</div></div><div class="onb-step">2 / 4 · 1인분 실질가</div><h3>싼 것보다<br>다 먹을 만큼 싼 것</h3><p>혼자 기한 안에 먹을 수 있는 양을 기준으로 다시 계산해서 진짜 싼 곳을 알려 드려요.</p></div>
+      <div class="onb-s"><div class="onb-ill"><div class="dformula" style="justify-content:center"><span class="ing home">대파 (집)</span><span class="plus">+</span><span class="ing">계란</span><span class="plus">=</span><span class="ing base">파 계란국</span></div><div class="mini">계란 소포장 4개 · 편의점<span class="r">2,300원</span></div></div><div class="onb-step">3 / 4 · 보완재 짝꿍 요리</div><h3>검색한 재료에<br>짝꿍 재료를 더해 한 끼로</h3><p>함께 쓰면 요리가 완성되는 짝꿍 재료와 가격을 보여 드려요. 집에 남은 재료부터 짝지어요.</p></div>
+      <div class="onb-s"><div class="onb-ill" style="gap:8px"><div class="mini" style="justify-content:center">아이폰 Safari · <b>공유 ⬆︎ → 홈 화면에 추가</b></div><div class="mini" style="justify-content:center">안드로이드 Chrome · <b>⋮ → 홈 화면에 추가</b></div></div><div class="onb-step">4 / 4 · 앱처럼 쓰기</div><h3>홈 화면에 추가하면<br>주소창 없이 전체 화면으로</h3><p>브라우저에서는 주소창이 화면을 가려요. 홈 화면 아이콘으로 열면 앱처럼 꽉 찬 화면이 돼요.</p></div>
+    </div>
+    <div class="onb-foot"><div class="onb-dots" id="onbDots"><i class="on"></i><i></i><i></i><i></i></div><button class="btn acc" id="onbNext">다음</button></div>
+  </section>
+
+  <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+  <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+  <div class="home-ind"></div>
+</div></div>
+<p class="cap" id="cap">식비게이션 컨셉 프로토타입 · 카카오맵 버전 · 주변 식료품점은 카카오 장소 검색, 매장 위치는 실제, 가격과 키트는 제휴를 가정한 예시 · 휴대폰으로 열면 전체 화면</p>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
