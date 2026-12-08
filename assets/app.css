@@ -492,3 +492,110 @@ body.phone #app{--top0:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(
 .tp-step b{font-size:12.5px;font-weight:900;letter-spacing:.2px}
 .tp-step{justify-content:center !important;padding-top:0 !important}
 .me{box-shadow:0 0 0 3px var(--tc,transparent),0 0 0 13px rgba(47,123,234,.14),0 1px 4px rgba(0,0,0,.25)}
+
+/* ══════════════ 모션 시스템 ══════════════
+   e-sheet: iOS 시트처럼 빠르게 출발해 부드럽게 멈춤 · e-out: 일반 등장 · e-spring: 살짝 튕기는 팝 */
+#app{--e-out:cubic-bezier(.22,1,.36,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-spring:cubic-bezier(.34,1.56,.64,1);--e-in:cubic-bezier(.4,0,1,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes slideInR{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes slideInL{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pinIn{from{opacity:0;transform:translate(-50%,-100%) scale(.4)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+@keyframes spinIn{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes tabR{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@keyframes tabL{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes stepPop{0%{scale:.92}60%{scale:1.04}100%{scale:1}}
+
+/* 바텀시트: top은 즉시, 보이는 움직임은 transform 하나로 */
+.sheet{transition:transform .52s var(--e-sheet) !important;will-change:transform}
+.sheet.drag{transition:none !important}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:100%;height:120vh;background:#fff}
+/* 시트 내용: 검색·탭 전환 때 아래에서 차례로, 매장 상세는 옆으로 밀려 들어옴 */
+.sc.enter>*:not(.sh):not(.tabs):not(.back){animation:fadeUp .46s var(--e-out) both}
+.sc.enter>*:nth-child(3){animation-delay:.04s}.sc.enter>*:nth-child(4){animation-delay:.08s}.sc.enter>*:nth-child(5){animation-delay:.12s}.sc.enter>*:nth-child(n+6){animation-delay:.16s}
+.sc.enter .row,.sc.enter .dish{animation:fadeUp .46s var(--e-out) both}
+.sc.enter .row:nth-child(2),.sc.enter .dish:nth-child(2){animation-delay:.05s}
+.sc.enter .row:nth-child(3),.sc.enter .dish:nth-child(3){animation-delay:.1s}
+.sc.enter .row:nth-child(4),.sc.enter .dish:nth-child(4){animation-delay:.15s}
+.sc.enter .row:nth-child(n+5),.sc.enter .dish:nth-child(n+5){animation-delay:.2s}
+.sc.enter-r>*{animation:slideInR .42s var(--e-out) both}
+.sc.enter-l>*{animation:slideInL .42s var(--e-out) both}
+/* 탭: 흰 알약이 미끄러져 이동 */
+.tabs{position:relative;isolation:isolate}
+.tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.1);z-index:-1}
+.tabs.t2::before{transform:translateX(100%)}
+.tabs.t2.moved::before{animation:tabR .42s var(--e-sheet)}
+.tabs.t1.moved::before{animation:tabL .42s var(--e-sheet)}
+.tabs button{transition:color .25s}
+.tabs button.on{background:transparent !important;box-shadow:none !important}
+
+/* 지도 핀: 새 결과일 때 차례로 튀어 오름 */
+.pin{animation:pinIn .5s var(--e-spring) both;animation-delay:calc(var(--i,0) * 26ms);transform-origin:50% 100%}
+.spin{animation:spinIn .45s var(--e-spring) both;animation-delay:calc(var(--i,0) * 18ms)}
+.pin.still,.spin.still{animation:none}
+.pin .b{transition:transform .3s var(--e-spring),box-shadow .3s}
+
+/* 검색 화면: 아래에서 살짝 올라오며 나타나고, 추천은 차례로 */
+.sov{opacity:0;transform:translateY(16px);transition:opacity .24s var(--e-out),transform .38s var(--e-out)}
+.sov.in{opacity:1;transform:none}
+.sov.leaving{pointer-events:none;transition-duration:.18s,.2s}
+.sov.enter .sug,.sov.enter .cats>*{animation:fadeUp .4s var(--e-out) both}
+.sov.enter .sug:nth-child(2){animation-delay:.03s}.sov.enter .sug:nth-child(3){animation-delay:.06s}.sov.enter .sug:nth-child(4){animation-delay:.09s}.sov.enter .sug:nth-child(n+5){animation-delay:.12s}
+/* 모달(예산 입력·설정): 배경은 서서히 어둡게, 상자는 아래에서 시트처럼 */
+.modal{background:rgba(20,24,30,0);transition:background .3s var(--e-out)}
+.modal.in{background:rgba(20,24,30,.38)}
+.modal.leaving{pointer-events:none}
+.mbox{transform:translateY(105%);transition:transform .46s var(--e-sheet)}
+.modal.in .mbox{transform:none}
+.modal.leaving .mbox{transition:transform .3s var(--e-in)}
+/* 사용법: 페이드 인 + 현재 슬라이드 내용이 차례로 떠오름 */
+.onb{opacity:0;transition:opacity .32s var(--e-out)}
+.onb.in{opacity:1}
+.onb.leaving{pointer-events:none}
+.onb-s>*{opacity:0;transform:translateY(18px);transition:opacity .5s var(--e-out),transform .6s var(--e-out)}
+.onb-s.act>*{opacity:1;transform:none}
+.onb-s.act>*:nth-child(2){transition-delay:.07s}.onb-s.act>*:nth-child(3){transition-delay:.14s}.onb-s.act>*:nth-child(4){transition-delay:.2s}
+/* 토스트: 튕기듯 올라오고 빠르게 내려감 */
+.toast{transition:transform .5s var(--e-spring) !important}
+.toast:not(.show){transition:transform .26s var(--e-in) !important}
+/* 작은 알림들 */
+.rescan:not([hidden]),.loading:not([hidden]){animation:popIn .4s var(--e-spring) both}
+
+/* 예산 통장: 시트 곡선 + 끌어 내리기, 등급 화면이 열리면 뒤로 살짝 밀림(iOS 푸시) */
+#budgetPane{transition:transform .52s var(--e-sheet),filter .52s var(--e-sheet),visibility 0s linear .52s !important}
+#budgetPane.open{transition:transform .52s var(--e-sheet),filter .52s var(--e-sheet),visibility 0s !important}
+#budgetPane.drag{transition:none !important}
+#app.tier-on #budgetPane.open{transform:translateX(-24%);filter:brightness(.94)}
+.dim{transition:opacity .4s var(--e-out)}
+.tier{transition:transform .52s var(--e-sheet),visibility 0s linear .52s !important;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+.tier.open{transition:transform .52s var(--e-sheet),visibility 0s !important}
+.tier.drag{transition:none !important}
+/* 등급 화면 속 움직임 */
+.tier.open .tp-banner>div{animation:fadeUp .5s var(--e-out) .12s both}
+.tier.open .tp-badge{animation:popIn .55s var(--e-spring) .2s both}
+.tier.open .tp-card{animation:fadeUp .5s var(--e-out) .18s both}
+.tier.open .tp-bar i,#budgetPane.open .tc-bar i,#budgetPane.open .bar i{transform-origin:left;animation:grow .9s var(--e-out) .25s both}
+.tp-step{transition:background .3s var(--e-out),color .3s}
+.tp-steps.swap .tp-step.sel{animation:stepPop .42s var(--e-spring)}
+.tp-ben.swap,.tp-cond.swap{animation:fadeUp .36s var(--e-out)}
+.tp-ben.swap li{animation:fadeUp .4s var(--e-out) both}
+.tp-ben.swap li:nth-child(2){animation-delay:.03s}.tp-ben.swap li:nth-child(3){animation-delay:.06s}.tp-ben.swap li:nth-child(4){animation-delay:.09s}.tp-ben.swap li:nth-child(n+5){animation-delay:.12s}
+
+/* 입점 콘셉트 홈 ↔ 식비게이션: 홈은 살짝 물러나고, 서비스 화면은 제자리로 내려앉음 */
+.host{transition:opacity .32s var(--e-out),visibility .32s,transform .45s var(--e-out)}
+#app:not(.host-on) .host{transform:scale(.985)}
+.h-sheet,.h-tabs{transition:transform .5s var(--e-sheet)}
+#app:not(.host-on) .h-sheet,#app:not(.host-on) .h-tabs{transform:translateY(60px)}
+#searchBar,#mapPane>.route,#chips,#widget,.legend{transition:opacity .36s var(--e-out) .12s,transform .5s var(--e-out) .12s}
+#app.host-on #searchBar,#app.host-on #mapPane>.route,#app.host-on #chips{transform:translateY(-12px)}
+#app.host-on #widget,#app.host-on .legend{transform:translateY(12px)}
+.svcbar{transition:transform .48s var(--e-sheet)}
+
+/* 누를 때 살짝 눌리는 느낌 (scale 속성만 써서 위치 지정용 transform과 겹치지 않음) */
+:where(.chip,.btn,.tcard,.tp-step,.schip,.hfab,.fab,.route,.h-short button,.h-promo,.wpill,.presets button,.opt,.row,.dish,.cats button,.svc-back,.tp-hdr button,.h-tabs button,.ing,.more,.editlink,.go,.dym button,.sug){transition:scale .18s var(--e-out)}
+:where(.chip,.btn,.tcard,.tp-step,.schip,.hfab,.fab,.route,.h-short button,.h-promo,.wpill,.presets button,.opt,.row,.dish,.cats button,.svc-back,.tp-hdr button,.h-tabs button,.ing,.more,.editlink,.go,.dym button,.sug):active{scale:.965}
+.pin:active .b{transform:scale(.95)}
+
+/* 동작 줄이기를 켠 사용자는 움직임 없이 */
+@media (prefers-reduced-motion:reduce){#app *,#app *::before,#app *::after{transition:none !important;animation:none !important}}

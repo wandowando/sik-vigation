@@ -15,7 +15,14 @@ window.MAPKIT = {
   fit(pts, pad) {
     const b = new naver.maps.LatLngBounds();
     pts.forEach(p => b.extend(new naver.maps.LatLng(p.lat, p.lng)));
-    this.m.fitBounds(b, pad);
+    /* 목표 위치를 먼저 계산한 뒤 원래 자리로 돌려 놓고, morph로 부드럽게 이동 */
+    try {
+      const c0 = this.m.getCenter(), z0 = this.m.getZoom();
+      this.m.fitBounds(b, pad);
+      const c1 = this.m.getCenter(), z1 = this.m.getZoom();
+      this.m.setCenter(c0); this.m.setZoom(z0, false);
+      this.m.morph(c1, z1, {duration: 520});
+    } catch (e) { this.m.fitBounds(b, pad); }
   },
   addMarker(p, html, z, onClick) {
     const mk = new naver.maps.Marker({position: new naver.maps.LatLng(p.lat, p.lng), map: this.m, zIndex: z,

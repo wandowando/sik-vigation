@@ -11,11 +11,25 @@ window.MAPKIT = {
   create(el, c, zoom) {
     this.m = new kakao.maps.Map(el, {center: new kakao.maps.LatLng(c.lat, c.lng), level: this.level(zoom)});
   },
-  view(c, zoom) { this.m.setLevel(this.level(zoom)); this.m.panTo(new kakao.maps.LatLng(c.lat, c.lng)); },
+  /* 확대 단계가 바뀌면 먼저 부드럽게 확대·축소한 뒤 중심을 미끄러지듯 옮김 */
+  glide(center, lv) {
+    const m = this.m;
+    try {
+      if (m.getLevel() !== lv) { m.setLevel(lv, {animate: {duration: 320}}); setTimeout(() => m.panTo(center), 340); }
+      else m.panTo(center);
+    } catch (e) { try { m.setLevel(lv); m.panTo(center); } catch (_) {} }
+  },
+  view(c, zoom) { this.glide(new kakao.maps.LatLng(c.lat, c.lng), this.level(zoom)); },
   fit(pts, pad) {
     const b = new kakao.maps.LatLngBounds();
     pts.forEach(p => b.extend(new kakao.maps.LatLng(p.lat, p.lng)));
-    this.m.setBounds(b, pad.top, pad.right, pad.bottom, pad.left);
+    try {
+      const c0 = this.m.getCenter(), l0 = this.m.getLevel();
+      this.m.setBounds(b, pad.top, pad.right, pad.bottom, pad.left);
+      const c1 = this.m.getCenter(), l1 = this.m.getLevel();
+      this.m.setLevel(l0); this.m.setCenter(c0);
+      this.glide(c1, l1);
+    } catch (e) { this.m.setBounds(b, pad.top, pad.right, pad.bottom, pad.left); }
   },
   addMarker(p, html, z, onClick) {
     const el = document.createElement('div');
