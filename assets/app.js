@@ -294,6 +294,61 @@ function renderWidget() {
     ? '<span class="wpill"><span class="mark">' + MARK + '</span>이번 주 식비 예산<span class="go">정하기 ›</span></span>'
     : '<span class="wpill"><span class="mark">' + MARK + '</span>식비<b class="num' + (remain() < 0 ? ' over' : '') + '">' + (remain() < 0 ? won(-remain()) + ' 초과' : won(remain())) + '</b>' + (remain() < 0 ? '' : '남음') + '<span class="go">›</span></span>';
 }
+/* ---------- 장보기 등급 (올리브영 등급제 형식 · 기준은 '현명한 장보기') ----------
+   콘셉트 예시: 등급 이름·기준·적립률은 팀 확정 전 예시값 */
+const TIERS = [
+  {n: 'WHITE', c: '#F1F3F5', f: '#1D2228', s: '가입하면 바로 시작해요', rate: '0.5%', add: ['기본 포인트 적립', '잊기 전 리마인드 알림']},
+  {n: 'MINT', c: '#2EC4B6', f: '#fff', s: '최근 3개월 제휴 매장 구매 중 1인분·소포장 60% 이상', rate: '1%', add: ['매월 1인분 할인 쿠폰']},
+  {n: 'GREEN', c: '#12A150', f: '#fff', s: '+ 최근 12주 중 6주 이상 주간 예산 지키기', rate: '1.5%', add: ['주간 예산 보너스 2배']},
+  {n: 'NAVY', c: '#23356B', f: '#fff', s: '+ 최근 3개월 짝꿍 재료로 다 먹기 6회 이상', rate: '2%', add: ['마감 짝꿍 키트 할인', '짝꿍 키트 먼저 알림']},
+  {n: 'GOLD', c: '#C99A2E', f: '#fff', s: '+ 모든 항목 상위 기준 달성', rate: '3%', add: ['등급 보호 · 기준에 못 미쳐도 한 단계씩만 내려가요']}
+];
+const MYT = {lv: 3, saved: 12400, point: 620, items: [
+  {k: '1인분·소포장 구매 비율', v: '78%', goal: '60% 이상', ok: true},
+  {k: '주간 예산을 지킨 주', v: '7주 / 12주', goal: '6주 이상', ok: true},
+  {k: '짝꿍 재료로 다 먹기', v: '4회', goal: '6회 이상 → NAVY', ok: false, left: '2번 더'}
+]};
+const GOLDSTAR = '<svg width="58%" height="58%" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></svg>';
+function tierBadge(lv, cls) {
+  const t = TIERS[lv - 1];
+  return '<span class="' + cls + (lv === 1 ? ' white' : '') + '" style="background:' + t.c + ';color:' + (lv === 1 ? '#1D2228' : t.c) + '"><i style="color:' + t.f + '">' + (lv === 5 ? GOLDSTAR : t.n[0]) + '</i></span>';
+}
+let tierSel = MYT.lv;
+function tierCard() {
+  const t = TIERS[MYT.lv - 1], nx = TIERS[MYT.lv];
+  return '<button class="card tcard" id="tierOpen"><div class="tc-top">' + tierBadge(MYT.lv, 'tc-badge') + '<div class="tc-t"><small>이번 달 나의 장보기 등급</small><b>' + t.n + '</b></div><span class="tc-rate">적립 ' + t.rate + '<i>›</i></span></div>' +
+    '<div class="tc-next">짝꿍 재료로 <b>' + MYT.items[2].left + '</b> 다 먹으면 <b style="color:' + nx.c + '">' + nx.n + '</b></div>' +
+    '<div class="tc-bar"><i style="width:' + (4 / 6 * 100) + '%;background:' + t.c + '"></i></div></button>';
+}
+function renderTier() {
+  const cur = TIERS[MYT.lv - 1], sel = TIERS[tierSel - 1];
+  const fill = ((MYT.lv - 1) + 4 / 6) / (TIERS.length - 1) * 100;
+  const bens = [];
+  TIERS.slice(0, tierSel).forEach((t, i) => t.add.forEach(b => bens.push({b, nw: i === tierSel - 1 && tierSel > 1})));
+  $('#tierPane').innerHTML =
+    '<div class="tp-hdr"><button id="tierBack" aria-label="예산 통장으로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#1D2228" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>장보기 등급</b><span style="width:40px"></span></div>' +
+    '<div class="tp-scroll">' +
+    '<div class="tp-banner" style="background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(0,0,0,.08)),' + cur.c + ';color:' + cur.f + '"><div><small>이번 달 나의 등급</small><div class="big">' + cur.n + '</div><p>등급은 매월 1일 오전에 업데이트돼요</p></div>' + tierBadge(MYT.lv, 'tp-badge') + '</div>' +
+    '<div class="tp-card">' +
+      '<div class="tp-next"><b>다음 달 예상 ' + cur.n + '</b><span>짝꿍 재료로 <em>' + MYT.items[2].left + '</em> 다 먹으면 ' + TIERS[MYT.lv].n + '</span></div>' +
+      '<div class="tp-bar"><i style="width:' + fill + '%;background:' + cur.c + '"></i></div>' +
+      '<div class="tp-lbl">' + TIERS.map((t, i) => '<span class="' + (i < MYT.lv ? 'on' : '') + '">' + t.n + '</span>').join('') + '</div>' +
+    '</div>' +
+    '<div class="tp-save"><div><small>이번 달 아낀 식비</small><b class="num">' + won(MYT.saved) + '</b></div><div><small>이번 달 받은 포인트</small><b class="num">' + MYT.point.toLocaleString() + 'P</b></div></div>' +
+    '<div class="tp-sec"><h3>등급별 혜택</h3><button class="tp-link" id="tierRule">등급 선정 기준 보기</button></div>' +
+    '<div class="tp-steps">' + TIERS.map((t, i) => '<button class="tp-step' + (i + 1 === tierSel ? ' sel' : '') + '" data-tier="' + (i + 1) + '" style="height:' + (48 + i * 12) + 'px;' + (i + 1 === tierSel ? 'background:' + t.c + ';color:' + t.f + (i === 0 ? ';box-shadow:inset 0 0 0 1.5px #C9CED4' : '') : '') + '">' + (i + 1 === MYT.lv ? '<em>이번 달</em>' : '') + '<b>' + t.n + '</b></button>').join('') + '</div>' +
+    '<p class="tp-cond">' + sel.s + '</p>' +
+    '<div class="tp-ben"><div class="tp-rate"><span class="num">' + sel.rate + '</span><div><b>' + sel.n + ' 등급 적립</b><small>제휴 매장 결제 금액의 ' + sel.rate + '를 포인트로</small></div></div>' +
+      '<ul>' + bens.map(x => '<li>' + esc(x.b) + (x.nw ? '<em>NEW</em>' : '') + '</li>').join('') + '</ul></div>' +
+    '<div class="tp-rules" id="tierRules"><h3>내 등급 점수<small>최근 3개월 기준</small></h3>' +
+      MYT.items.map(it => '<div class="tp-row"><span class="ck' + (it.ok ? ' ok' : '') + '">' + (it.ok ? '✓' : '') + '</span><div><b>' + it.k + '</b><small>기준 ' + it.goal + '</small></div><span class="v num">' + it.v + '</span></div>').join('') +
+      '<p>많이 살수록 오르는 등급이 아니에요. 필요한 만큼 사고, 예산을 지키고, 남김없이 먹을수록 올라가요.</p></div>' +
+    '<p class="foot">콘셉트 예시 화면 · 등급 이름, 기준, 적립률은 확정 전 예시예요</p>' +
+    '</div>';
+}
+function openTier() { tierSel = MYT.lv; renderTier(); const p = $('#tierPane'); p.classList.add('open'); p.setAttribute('aria-hidden', 'false'); p.querySelector('.tp-scroll').scrollTop = 0; }
+function closeTier() { const p = $('#tierPane'); p.classList.remove('open'); p.setAttribute('aria-hidden', 'true'); }
+
 function renderBudget() {
   const r = remain(), sp = spent(), dl = daysLeft();
   const over = st.budget !== null && r < 0;
@@ -313,7 +368,7 @@ function renderBudget() {
             : '<div class="info"><span>일요일까지 ' + dl + '일</span><span>하루 약 <b class="num">' + won(Math.floor(r / dl / 10) * 10) + '</b> 쓸 수 있어요</span></div>') + '</div>';
   $('#bscroll').innerHTML =
     '<div class="hdr"><span style="width:23px"></span><div class="t"><span class="mark">' + MARK + '</span>식재료 예산 통장</div><button id="gear" aria-label="설정"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#1D2228" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#1D2228" stroke-width="2" stroke-linecap="round"/></svg></button></div>' +
-    hero +
+    hero + tierCard() +
     '<div class="card stock" style="margin-top:10px"><div class="tt">집에 남은 재료<span>예시 · 누르면 짝꿍 요리</span></div><div class="sgrid">' +
     st.home.map(h => '<button class="schip" data-pairof="' + esc(h.k) + '">' + esc(h.k) + ' <small>' + esc(h.a) + '</small><em class="' + (h.d <= 2 ? 'hot' : '') + '">D-' + h.d + '</em></button>').join('') + '</div></div>' +
     '<div class="waste"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8z" fill="none" stroke="#029E48" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 7h17M9 7V4.5h6V7" fill="none" stroke="#029E48" stroke-width="2" stroke-linecap="round"/></svg></div>' +
@@ -513,6 +568,10 @@ document.addEventListener('click', e => {
   if (!el) return;
   const d = el.dataset;
   if (d.toast) { toast(d.toast); return; }
+  if (el.id === 'tierOpen') { openTier(); return; }
+  if (el.id === 'tierBack') { closeTier(); return; }
+  if (d.tier) { tierSel = +d.tier; renderTier(); return; }
+  if (el.id === 'tierRule') { const r = $('#tierRules'); r.scrollIntoView({behavior: 'smooth', block: 'start'}); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1200); return; }
   if (el.id === 'searchOpen') { openSearch(); return; }
   if (el.id === 'searchClear') { goHome(); return; }
   if (el.id === 'sovBack') { closeSearch(); return; }
@@ -691,7 +750,7 @@ function enterSvc(quiet) {
   if (!seen && !quiet) setTimeout(openOnb, 280);
 }
 function exitSvc() {
-  closeModal(); closeBudget(); $('#sov').hidden = true; $('#onb').hidden = true; goHome();
+  closeTier(); closeModal(); closeBudget(); $('#sov').hidden = true; $('#onb').hidden = true; goHome();
   appEl.classList.remove('svc'); appEl.classList.add('host-on');
 }
 ['#hostSvc', '#hostSvc2', '#hostSvc3'].forEach(s => $(s).addEventListener('click', e => { e.stopPropagation(); enterSvc(); }));
@@ -716,7 +775,7 @@ MK.load(ok => {
   if (ok) {
     MK.create($('#nmap'), ME, 17);
     mapReady = true;
-    meMarker = MK.addMarker(ME, '<div class="me"></div>', 1, null);
+    meMarker = MK.addMarker(ME, '<div class="me" style="--tc:' + TIERS[MYT.lv - 1].c + '" title="내 장보기 등급 ' + TIERS[MYT.lv - 1].n + '"></div>', 1, null);
     viewSig = 'home|null|price';
     if (MK.hasPlaceSearch) MK.onIdle(() => {
       if (st.mode !== 'home' || !lastSearch) return;

@@ -70,3 +70,7 @@ body.phone{background:#fff}
 .h-svc{animation-name:hpulseK}
 @keyframes hpulseK{0%,100%{box-shadow:0 1px 4px rgba(0,0,0,.14)}50%{box-shadow:0 0 0 6px rgba(254,229,0,.45),0 1px 4px rgba(0,0,0,.14)}}
 .h-short i,.h-loc,.h-fabs .hfab{border-radius:14px}
+
+/* 장보기 등급: 제목·숫자는 카카오 큰글씨 */
+.tp-banner .big,.tp-next b,.tp-badge,.tc-badge,.tp-save b,.tp-rate>span,.tc-t b{font-family:"Kakao Big Sans","Kakao Small Sans",sans-serif}
+.tp-banner small,.tp-banner p{opacity:1}
